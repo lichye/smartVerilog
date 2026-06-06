@@ -65,7 +65,10 @@ def collect_rows():
         policy = metadata.get("policy", "")
         benchmark = metadata.get("benchmark", "")
         repeat = metadata.get("repeat", "")
-        status = int(metadata.get("status", "999"))
+        try:
+            status = int(metadata.get("status", "999"))
+        except ValueError:
+            status = 999
 
         result_file = find_result_file(exp_dir, benchmark)
         metrics = {}
@@ -102,24 +105,24 @@ def write_markdown(path, rows, fieldnames):
         f.write("| " + " | ".join(fieldnames) + " |\n")
         f.write("| " + " | ".join(["---"] * len(fieldnames)) + " |\n")
         for row in rows:
-            f.write("| " + " | ".join(str(row.get(key, "")) for key in fieldnames) + " |\n")
+            f.write("| " + " | ".join(str(row.get(key, "")).replace("|", "\\|") for key in fieldnames) + " |\n")
 
 
 def policy_summary(rows):
     grouped = {}
     for row in rows:
-        if row["parse_status"] != "ok":
-            continue
         grouped.setdefault(row["policy"], []).append(row)
 
     summaries = []
     for policy, policy_rows in sorted(grouped.items()):
-        md_values = [float(r["md_rate"]) for r in policy_rows if r["md_rate"] != ""]
-        runtime_values = [float(r["runtime_s"]) for r in policy_rows if r["runtime_s"] != ""]
-        assertion_values = [int(r["assertions"]) for r in policy_rows if r["assertions"] != ""]
+        parsed_rows = [r for r in policy_rows if r["parse_status"] == "ok"]
+        md_values = [float(r["md_rate"]) for r in parsed_rows if r["md_rate"] != ""]
+        runtime_values = [float(r["runtime_s"]) for r in parsed_rows if r["runtime_s"] != ""]
+        assertion_values = [int(r["assertions"]) for r in parsed_rows if r["assertions"] != ""]
         summaries.append({
             "policy": policy,
             "runs": len(policy_rows),
+            "parsed_runs": len(parsed_rows),
             "mean_md_rate": round(sum(md_values) / len(md_values), 2) if md_values else "",
             "mean_runtime_s": round(sum(runtime_values) / len(runtime_values), 2) if runtime_values else "",
             "mean_assertions": round(sum(assertion_values) / len(assertion_values), 2) if assertion_values else "",
@@ -135,7 +138,7 @@ def main():
         "md_rate", "runtime_s", "assertions", "found", "verified", "vc_rate"
     ]
     summary_fields = [
-        "policy", "runs", "mean_md_rate", "mean_runtime_s", "mean_assertions", "failed_runs"
+        "policy", "runs", "parsed_runs", "mean_md_rate", "mean_runtime_s", "mean_assertions", "failed_runs"
     ]
 
     write_csv(TABLE / "results.csv", rows, result_fields)
