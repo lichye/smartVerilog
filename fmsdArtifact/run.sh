@@ -111,12 +111,14 @@ with open(out_path, 'w', encoding='utf-8') as f:
 print('wrote', out_path, 'for', policy_name)
 PY"
 
+  RUN_CONSOLE="$(mktemp)"
   set +e
-  "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python run.py '${BENCHMARK}' 'Config/fmsd_${POLICY_NAME}.json'"
-  RUN_STATUS=$?
+  "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python run.py '${BENCHMARK}' 'Config/fmsd_${POLICY_NAME}.json'" 2>&1 | tee "$RUN_CONSOLE"
+  RUN_STATUS=${PIPESTATUS[0]}
   set -e
 
   mkdir -p "$OUT_DIR"
+  mv "$RUN_CONSOLE" "${OUT_DIR}/console.log"
   if "$ENGINE" cp "${CONTAINER_NAME}:/workspace/smartVerilog/Results/fmsd_${POLICY_NAME}_${BENCHMARK}/." "$OUT_DIR/" >/dev/null 2>&1; then
     :
   else
