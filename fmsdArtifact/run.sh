@@ -68,31 +68,39 @@ while IFS=$'\t' read -r POLICY_NAME BENCHMARK REPEAT POLICY_JSON; do
   }
   trap cleanup EXIT
 
-  "$ENGINE" create --name "$CONTAINER_NAME" "$IMAGE" bash -lc "sleep infinity" >/dev/null
-  "$ENGINE" start "$CONTAINER_NAME" >/dev/null
+  RUN_CONSOLE="$(mktemp)"
+  RUN_STATUS=0
+  set +e
 
-  "$ENGINE" cp "${SCRIPT_DIR}/overlay/." "${CONTAINER_NAME}:/workspace/smartVerilog/"
+  # Per-run container setup is isolated in a subshell: any failure here marks THIS
+  # run failed (non-zero status, recorded in metadata and retried on a later run)
+  # and the matrix continues to the next entry, instead of aborting the whole sweep.
+  (
+    set -e
+    "$ENGINE" create --name "$CONTAINER_NAME" "$IMAGE" bash -lc "sleep infinity" >/dev/null
+    "$ENGINE" start "$CONTAINER_NAME" >/dev/null
 
-  # Inject the host base SMART config into the container (image lacks Config/smart.json).
-  "$ENGINE" exec "$CONTAINER_NAME" bash -lc "mkdir -p /workspace/smartVerilog/Config"
-  if [ -f "${REPO_ROOT}/${BASE_SMART_CONFIG}" ]; then
+    "$ENGINE" cp "${SCRIPT_DIR}/overlay/." "${CONTAINER_NAME}:/workspace/smartVerilog/"
+
+    # Inject the host base SMART config into the container (image lacks Config/smart.json).
+    "$ENGINE" exec "$CONTAINER_NAME" bash -lc "mkdir -p /workspace/smartVerilog/Config"
+    if [ ! -f "${REPO_ROOT}/${BASE_SMART_CONFIG}" ]; then
+      echo "error: host base config not found: ${REPO_ROOT}/${BASE_SMART_CONFIG}" >&2
+      exit 1
+    fi
     "$ENGINE" cp "${REPO_ROOT}/${BASE_SMART_CONFIG}" "${CONTAINER_NAME}:/workspace/smartVerilog/${BASE_SMART_CONFIG}"
-  else
-    echo "error: host base config not found: ${REPO_ROOT}/${BASE_SMART_CONFIG}" >&2
-    RUN_STATUS=1
-  fi
 
-  # Inject per-benchmark mutation data when the host provides it; otherwise continue
-  # mechanics-only (MD-rate may be empty/missing for that benchmark).
-  if [ -d "${REPO_ROOT}/MutationBenchmark/${BENCHMARK}" ]; then
-    "$ENGINE" exec "$CONTAINER_NAME" bash -lc "mkdir -p /workspace/smartVerilog/MutationBenchmark"
-    "$ENGINE" cp "${REPO_ROOT}/MutationBenchmark/${BENCHMARK}" "${CONTAINER_NAME}:/workspace/smartVerilog/MutationBenchmark/"
-    echo "injected mutation benchmark for ${BENCHMARK}"
-  else
-    echo "warning: no host mutation benchmark for ${BENCHMARK}; MD-rate may be empty (mechanics-only)" >&2
-  fi
+    # Inject per-benchmark mutation data when the host provides it; otherwise continue
+    # mechanics-only (MD-rate may be empty/missing for that benchmark).
+    if [ -d "${REPO_ROOT}/MutationBenchmark/${BENCHMARK}" ]; then
+      "$ENGINE" exec "$CONTAINER_NAME" bash -lc "mkdir -p /workspace/smartVerilog/MutationBenchmark"
+      "$ENGINE" cp "${REPO_ROOT}/MutationBenchmark/${BENCHMARK}" "${CONTAINER_NAME}:/workspace/smartVerilog/MutationBenchmark/"
+      echo "injected mutation benchmark for ${BENCHMARK}"
+    else
+      echo "warning: no host mutation benchmark for ${BENCHMARK}; MD-rate may be empty (mechanics-only)" >&2
+    fi
 
-  "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python3 - '${BASE_SMART_CONFIG}' 'Config/fmsd_${POLICY_NAME}.json' '${POLICY_JSON}' '${POLICY_NAME}' <<'PY'
+    "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python3 - '${BASE_SMART_CONFIG}' 'Config/fmsd_${POLICY_NAME}.json' '${POLICY_JSON}' '${POLICY_NAME}' <<'PY'
 import json
 import sys
 base_path, out_path, policy_json, policy_name = sys.argv[1:5]
@@ -110,11 +118,16 @@ with open(out_path, 'w', encoding='utf-8') as f:
     f.write('\\n')
 print('wrote', out_path, 'for', policy_name)
 PY"
+  )
+  SETUP_STATUS=$?
 
-  RUN_CONSOLE="$(mktemp)"
-  set +e
-  "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python run.py '${BENCHMARK}' 'Config/fmsd_${POLICY_NAME}.json'" 2>&1 | tee "$RUN_CONSOLE"
-  RUN_STATUS=${PIPESTATUS[0]}
+  if [ "$SETUP_STATUS" -ne 0 ]; then
+    echo "warning: container setup failed for ${RESULT_NAME} (status ${SETUP_STATUS}); skipping run" >&2
+    RUN_STATUS="$SETUP_STATUS"
+  else
+    "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python run.py '${BENCHMARK}' 'Config/fmsd_${POLICY_NAME}.json'" 2>&1 | tee "$RUN_CONSOLE"
+    RUN_STATUS=${PIPESTATUS[0]}
+  fi
   set -e
 
   mkdir -p "$OUT_DIR"
