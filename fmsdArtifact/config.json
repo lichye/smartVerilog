@@ -1,7 +1,7 @@
 {
   "experiment": "fmsd_subset_policy_calibration_non_ltl",
   "engine": "docker",
-  "image": "smartverilog-local",
+  "image": "magna2024/smart:latest",
   "image_archive": "",
   "base_smart_config": "Config/smart.json",
   "parallel_jobs": 1,

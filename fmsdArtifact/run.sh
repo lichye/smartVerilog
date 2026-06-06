@@ -73,6 +73,25 @@ while IFS=$'\t' read -r POLICY_NAME BENCHMARK REPEAT POLICY_JSON; do
 
   "$ENGINE" cp "${SCRIPT_DIR}/overlay/." "${CONTAINER_NAME}:/workspace/smartVerilog/"
 
+  # Inject the host base SMART config into the container (image lacks Config/smart.json).
+  "$ENGINE" exec "$CONTAINER_NAME" bash -lc "mkdir -p /workspace/smartVerilog/Config"
+  if [ -f "${REPO_ROOT}/${BASE_SMART_CONFIG}" ]; then
+    "$ENGINE" cp "${REPO_ROOT}/${BASE_SMART_CONFIG}" "${CONTAINER_NAME}:/workspace/smartVerilog/${BASE_SMART_CONFIG}"
+  else
+    echo "error: host base config not found: ${REPO_ROOT}/${BASE_SMART_CONFIG}" >&2
+    RUN_STATUS=1
+  fi
+
+  # Inject per-benchmark mutation data when the host provides it; otherwise continue
+  # mechanics-only (MD-rate may be empty/missing for that benchmark).
+  if [ -d "${REPO_ROOT}/MutationBenchmark/${BENCHMARK}" ]; then
+    "$ENGINE" exec "$CONTAINER_NAME" bash -lc "mkdir -p /workspace/smartVerilog/MutationBenchmark"
+    "$ENGINE" cp "${REPO_ROOT}/MutationBenchmark/${BENCHMARK}" "${CONTAINER_NAME}:/workspace/smartVerilog/MutationBenchmark/"
+    echo "injected mutation benchmark for ${BENCHMARK}"
+  else
+    echo "warning: no host mutation benchmark for ${BENCHMARK}; MD-rate may be empty (mechanics-only)" >&2
+  fi
+
   "$ENGINE" exec "$CONTAINER_NAME" bash -lc "cd /workspace/smartVerilog && python3 - '${BASE_SMART_CONFIG}' 'Config/fmsd_${POLICY_NAME}.json' '${POLICY_JSON}' '${POLICY_NAME}' <<'PY'
 import json
 import sys
