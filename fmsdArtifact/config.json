@@ -42,7 +42,7 @@
     "s953",
     "s1488"
   ],
-  "run_set": "stage1",
+  "run_set": "stage2",
   "repeats": 1,
   "policies": [
     {
@@ -63,12 +63,8 @@
         {"k": 20}
       ]
     },
-    {"name": "fixed_3", "type": "fixed", "k": 3},
     {"name": "fixed_5", "type": "fixed", "k": 5},
-    {"name": "fixed_8", "type": "fixed", "k": 8},
     {"name": "fixed_10", "type": "fixed", "k": 10},
-    {"name": "fixed_15", "type": "fixed", "k": 15},
-    {"name": "log_1p6", "type": "log", "a": 2.7, "b": 1.6},
     {"name": "log_2p0", "type": "log", "a": 2.7, "b": 2.0}
   ]
 }
