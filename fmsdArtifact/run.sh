@@ -54,10 +54,11 @@ mkdir -p "${SCRIPT_DIR}/RawData"
 while IFS=$'\t' read -r POLICY_NAME BENCHMARK REPEAT POLICY_JSON; do
   RESULT_NAME="${POLICY_NAME}_${BENCHMARK}_r${REPEAT}"
   OUT_DIR="${SCRIPT_DIR}/RawData/${RESULT_NAME}"
-  if [ -e "$OUT_DIR" ]; then
-    echo "skip existing result: ${RESULT_NAME}"
+  if [ -f "${OUT_DIR}/fmsd_metadata.txt" ] && grep -q '^status=0$' "${OUT_DIR}/fmsd_metadata.txt"; then
+    echo "skip existing successful result: ${RESULT_NAME}"
     continue
   fi
+  rm -rf "$OUT_DIR"
 
   CONTAINER_NAME="fmsd-${RESULT_NAME//[^a-zA-Z0-9_.-]/-}-$$"
   echo "=== ${RESULT_NAME} ==="
