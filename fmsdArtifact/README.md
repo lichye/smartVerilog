@@ -92,9 +92,10 @@ cite the smoke numbers.
 
 Stage 1 has been run on 2026-06-06 using the `stage1` benchmark subset, 9 policies,
 and 1 repeat per policy (90 runs total). All 90 runs completed with status 0 and
-were parsed by `scripts/collect_results.py`.
+were parsed by `scripts/collect_results.py`. The Stage 1 outputs were archived to
+`Stage1RawData/` and `Stage1Table/` before Stage 2 was run.
 
-The summary is in `Table/policy_summary.csv`:
+The Stage 1 summary is in `Stage1Table/policy_summary.csv`:
 
 | policy | runs | parsed_runs | mean_md_rate | mean_runtime_s | mean_assertions | failed_runs |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -118,6 +119,34 @@ Recommended Stage 2 candidates from this sweep:
 
 Do not claim a final calibrated policy until Stage 2 has been run on the 22-benchmark
 set and the policy table has been reviewed.
+
+## Stage 2 Status
+
+Stage 2 has been run on 2026-06-06 using the 22-benchmark non-LTL subset and the
+5 Stage 1-selected policies (110 runs total). All 110 runs completed with status 0
+and were parsed by `scripts/collect_results.py`.
+
+The Stage 2 summary is in `Table/policy_summary.csv`:
+
+| policy | runs | parsed_runs | mean_md_rate | mean_runtime_s | mean_assertions | failed_runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| code_current | 22 | 22 | 64.59 | 76.55 | 196.5 | 0 |
+| fixed_10 | 22 | 22 | 63.62 | 87.47 | 208.95 | 0 |
+| fixed_5 | 22 | 22 | 64.96 | 70.63 | 209.95 | 0 |
+| log_2p0 | 22 | 22 | 67.48 | 82.02 | 225.5 | 0 |
+| paper_old | 22 | 22 | 66.21 | 76.14 | 196.5 | 0 |
+
+Final calibration recommendation:
+
+- Use `log_2p0` when optimizing for mean MD-rate. It has the highest Stage 2 mean
+  MD-rate (67.48), wins or ties the most benchmarks, and is on the MD/runtime Pareto
+  frontier.
+- Keep `fixed_5` in the ablation table as the fastest Pareto candidate (64.96 mean
+  MD-rate, 70.63 s mean runtime).
+- Keep `paper_old` in the ablation table as the old-paper baseline and a strong
+  Pareto point (66.21 mean MD-rate, 76.14 s mean runtime).
+- `code_current` and `fixed_10` are useful controls, but they are dominated in the
+  Stage 2 mean MD/runtime tradeoff and should not be selected as the final policy.
 
 Observation worth noting for whoever runs the real stages: in this image the SMART
 evaluater generates mutants on the fly (via `mutation.py`), so an MD-rate IS produced
