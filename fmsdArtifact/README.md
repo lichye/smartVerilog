@@ -85,9 +85,39 @@ and verified. It confirms ONLY the pipeline mechanics:
 - result directory creation with `result_<benchmark>.txt` and `fmsd_metadata.txt`;
 - the collector producing `Table/results.{csv,md}` and `Table/policy_summary.{csv,md}`.
 
-This run does NOT constitute a completed subset-policy calibration. No Stage 1 or
-Stage 2 matrix has been run, and no policy has been selected. Do not cite these
-smoke numbers.
+This smoke run does NOT constitute a completed subset-policy calibration. Do not
+cite the smoke numbers.
+
+## Stage 1 Status
+
+Stage 1 has been run on 2026-06-06 using the `stage1` benchmark subset, 9 policies,
+and 1 repeat per policy (90 runs total). All 90 runs completed with status 0 and
+were parsed by `scripts/collect_results.py`.
+
+The summary is in `Table/policy_summary.csv`:
+
+| policy | runs | parsed_runs | mean_md_rate | mean_runtime_s | mean_assertions | failed_runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| code_current | 10 | 10 | 62.26 | 100.21 | 178.7 | 0 |
+| fixed_10 | 10 | 10 | 62.97 | 121.23 | 193.8 | 0 |
+| fixed_15 | 10 | 10 | 60.55 | 110.22 | 191.5 | 0 |
+| fixed_3 | 10 | 10 | 47.03 | 67.2 | 121.5 | 0 |
+| fixed_5 | 10 | 10 | 62.3 | 89.21 | 175.4 | 0 |
+| fixed_8 | 10 | 10 | 59.89 | 117.23 | 203.3 | 0 |
+| log_1p6 | 10 | 10 | 56.16 | 106.22 | 188.2 | 0 |
+| log_2p0 | 10 | 10 | 59.78 | 111.23 | 204.5 | 0 |
+| paper_old | 10 | 10 | 59.81 | 100.22 | 178.7 | 0 |
+
+Recommended Stage 2 candidates from this sweep:
+
+- `paper_old`: old paper policy baseline.
+- `code_current`: current code policy baseline.
+- `fixed_5`: best speed/MD-rate tradeoff in Stage 1.
+- `fixed_10`: highest mean MD-rate in Stage 1.
+- `log_2p0`: representative log-fit candidate.
+
+Do not claim a final calibrated policy until Stage 2 has been run on the 22-benchmark
+set and the policy table has been reviewed.
 
 Observation worth noting for whoever runs the real stages: in this image the SMART
 evaluater generates mutants on the fly (via `mutation.py`), so an MD-rate IS produced
