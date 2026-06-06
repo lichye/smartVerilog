@@ -57,3 +57,43 @@ Set `run_set` in `config.json`:
 - `stage1`: uses `stage1_benchmarks` and the full exploratory policy set.
 - `stage2`: uses `stage2_benchmarks`. Before running Stage 2, reduce `policies`
   to the 3-5 final policy candidates selected from Stage 1.
+
+## Local Environment Adaptations
+
+The scheduler targets the locally-available container image and injects host data
+the image does not ship:
+
+- `config.json` `image` is `magna2024/smart:latest` (the image present locally;
+  the original plan named a `smartverilog-local` tag that does not exist here).
+- `run.sh` copies the host base config (`Config/smart.json`) into the container at
+  `/workspace/smartVerilog/Config/smart.json` before generating the per-policy
+  config, because the image ships only `Config/default.json`.
+- `run.sh` copies host `MutationBenchmark/<benchmark>` into the container when that
+  directory exists; when it does not, the run continues and prints a warning.
+- Each run's full container console is saved to `RawData/<name>/console.log`, so the
+  selected policy and computed subset size are auditable per result directory
+  (grep `FMSD subset policy is` / `FMSD subset size k is`).
+
+## Mechanics-Only Smoke Status
+
+A mechanics-only smoke run (`paper_old`, `fixed_5` x `c17`, `s27`) has been executed
+and verified. It confirms ONLY the pipeline mechanics:
+
+- per-policy config generation, policy selection in the overlay, and the
+  `FMSD subset policy is ... / subset size k is ...` diagnostics (in each
+  `RawData/<name>/console.log`);
+- result directory creation with `result_<benchmark>.txt` and `fmsd_metadata.txt`;
+- the collector producing `Table/results.{csv,md}` and `Table/policy_summary.{csv,md}`.
+
+This run does NOT constitute a completed subset-policy calibration. No Stage 1 or
+Stage 2 matrix has been run, and no policy has been selected. Do not cite these
+smoke numbers.
+
+Observation worth noting for whoever runs the real stages: in this image the SMART
+evaluater generates mutants on the fly (via `mutation.py`), so an MD-rate IS produced
+even without a pre-supplied `MutationBenchmark/<benchmark>` directory (the smoke
+benchmarks reported MD-rates around 88-100% on very small designs). Before trusting
+Stage 1/Stage 2 MD-rates, confirm that this on-the-fly mutation set matches the
+mutation methodology the paper intends; if a curated `MutationBenchmark` for the
+small benchmarks (`c17` ... `s1488`) is required, provide it on the host (it is
+injected automatically per the adaptation above) and re-run.
