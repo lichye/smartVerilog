@@ -1,0 +1,74 @@
+{
+  "experiment": "fmsd_subset_policy_calibration_non_ltl",
+  "engine": "docker",
+  "image": "smartverilog-local",
+  "image_archive": "",
+  "base_smart_config": "Config/smart.json",
+  "parallel_jobs": 1,
+  "result_root": "RawData",
+  "stage1_benchmarks": [
+    "c17",
+    "c432",
+    "c499",
+    "c880",
+    "c1355",
+    "s298",
+    "s510",
+    "s820",
+    "s953",
+    "s1488"
+  ],
+  "stage2_benchmarks": [
+    "c17",
+    "c432",
+    "c499",
+    "c880",
+    "c1355",
+    "s27",
+    "s298",
+    "s344",
+    "s349",
+    "s382",
+    "s386",
+    "s400",
+    "s420",
+    "s444",
+    "s510",
+    "s641",
+    "s713",
+    "s820",
+    "s832",
+    "s838",
+    "s953",
+    "s1488"
+  ],
+  "run_set": "stage1",
+  "repeats": 1,
+  "policies": [
+    {
+      "name": "paper_old",
+      "type": "piecewise",
+      "rules": [
+        {"max_v": 5, "k_expr": "V-1"},
+        {"max_v": 400, "k": 5},
+        {"k": 20}
+      ]
+    },
+    {
+      "name": "code_current",
+      "type": "piecewise",
+      "rules": [
+        {"max_v": 10, "k_expr": "V-3"},
+        {"max_v": 399, "k": 5},
+        {"k": 20}
+      ]
+    },
+    {"name": "fixed_3", "type": "fixed", "k": 3},
+    {"name": "fixed_5", "type": "fixed", "k": 5},
+    {"name": "fixed_8", "type": "fixed", "k": 8},
+    {"name": "fixed_10", "type": "fixed", "k": 10},
+    {"name": "fixed_15", "type": "fixed", "k": 15},
+    {"name": "log_1p6", "type": "log", "a": 2.7, "b": 1.6},
+    {"name": "log_2p0", "type": "log", "a": 2.7, "b": 2.0}
+  ]
+}

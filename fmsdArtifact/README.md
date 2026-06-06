@@ -49,3 +49,11 @@ Before trusting the results, verify:
 - Container logs show the selected policy and computed subset size.
 - Each benchmark result directory contains `result_<benchmark>.txt`.
 - `Table/results.csv` includes MD-rate, runtime, assertion count, VC-rate, and status.
+
+## Switching Between Stage 1 and Stage 2
+
+Set `run_set` in `config.json`:
+
+- `stage1`: uses `stage1_benchmarks` and the full exploratory policy set.
+- `stage2`: uses `stage2_benchmarks`. Before running Stage 2, reduce `policies`
+  to the 3-5 final policy candidates selected from Stage 1.
