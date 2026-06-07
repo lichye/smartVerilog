@@ -41,6 +41,15 @@ Table/policy_summary.csv
 Table/policy_summary.md
 ```
 
+To regenerate the summary files and the paper-ready isolation-study table, run:
+
+```bash
+make table
+```
+
+This writes `Table/isolation_study.{csv,md,tex}` from the current `RawData/`
+contents.
+
 ## Review Checklist
 
 Before trusting the results, verify:
