@@ -12,10 +12,10 @@ SUMMARY = TABLE / "policy_summary.csv"
 POLICY_ORDER = ["log_2p0", "paper_old", "fixed_5", "code_current", "fixed_10"]
 DISPLAY = {
     "log_2p0": "MAPminer log-fit",
-    "paper_old": "FMSD small k=V-1",
-    "fixed_5": r"FMSD fixed k=5",
-    "code_current": "FMSD small k=V-3",
-    "fixed_10": r"FMSD fixed k=10",
+    "paper_old": "SMART paper",
+    "fixed_5": r"Fixed k=5 control",
+    "code_current": "SMART code",
+    "fixed_10": r"Fixed k=10 control",
 }
 
 COLORS = {

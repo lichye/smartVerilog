@@ -129,11 +129,11 @@ The Stage 1 summary is in `Stage1Table/policy_summary.csv`:
 
 Recommended Stage 2 candidates from this sweep:
 
-- `paper_old`: old paper policy baseline.
-- `code_current`: current code policy baseline.
+- `paper_old`: SMART paper policy baseline (`k=|V_P|-1/5/20`).
+- `code_current`: SMART code policy baseline (`k=|V_P|-3/5/20`).
 - `fixed_5`: best speed/MD-rate tradeoff in Stage 1.
 - `fixed_10`: highest mean MD-rate in Stage 1.
-- `log_2p0`: representative log-fit candidate.
+- `log_2p0`: MAPminer-derived log-fit candidate.
 
 Do not claim a final calibrated policy until Stage 2 has been run on the 22-benchmark
 set and the policy table has been reviewed.
@@ -156,15 +156,26 @@ The Stage 2 summary is in `Table/policy_summary.csv`:
 
 Final calibration recommendation:
 
-- Use `log_2p0` when optimizing for mean MD-rate. It has the highest Stage 2 mean
-  MD-rate (67.48), wins or ties the most benchmarks, and is on the MD/runtime Pareto
-  frontier.
+- Use `log_2p0` (the MAPminer-derived log-fit policy) when optimizing for mean
+  MD-rate. It has the highest Stage 2 mean MD-rate (67.48), wins or ties the most
+  benchmarks, and is on the MD/runtime Pareto frontier.
 - Keep `fixed_5` in the ablation table as the fastest Pareto candidate (64.96 mean
   MD-rate, 70.63 s mean runtime).
-- Keep `paper_old` in the ablation table as the old-paper baseline and a strong
+- Keep `paper_old` in the ablation table as the SMART paper baseline and a strong
   Pareto point (66.21 mean MD-rate, 76.14 s mean runtime).
 - `code_current` and `fixed_10` are useful controls, but they are dominated in the
   Stage 2 mean MD/runtime tradeoff and should not be selected as the final policy.
+
+Policy provenance:
+
+- The current manuscript text in Section "Identifying the Variable Sets: Verilog
+  Analysis" describes the SMART paper policy: `k=|V_P|-1` for `|V_P|<=5`, `k=5`
+  for `5<|V_P|<=400`, and `k=20` for larger sets.
+- The code path inspected for this calibration also contains a SMART code policy:
+  `k=|V_P|-3` for `|V_P|<=10`, `k=5` for `10<|V_P|<400`, and `k=20` for larger
+  sets.
+- The final calibrated choice is the MAPminer-derived log-fit policy, represented
+  by `log_2p0` in this workspace.
 
 Observation worth noting for whoever runs the real stages: in this image the SMART
 evaluater generates mutants on the fly (via `mutation.py`), so an MD-rate IS produced
