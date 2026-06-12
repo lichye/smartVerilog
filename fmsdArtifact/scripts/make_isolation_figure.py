@@ -14,7 +14,7 @@ DISPLAY = {
     "log_2p0": "MAPminer log-fit",
     "paper_old": "SMART policy",
     "fixed_5": r"Fixed k=5 control",
-    "code_current": "Baseline variant",
+    "code_current": "SMART k=V-3 variant",
     "fixed_10": r"Fixed k=10 control",
 }
 

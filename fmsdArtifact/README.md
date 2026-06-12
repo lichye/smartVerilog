@@ -130,7 +130,8 @@ The Stage 1 summary is in `Stage1Table/policy_summary.csv`:
 Recommended Stage 2 candidates from this sweep:
 
 - `paper_old`: SMART policy baseline (`k=|V_P|-1/5/20`).
-- `code_current`: additional baseline variant (`k=|V_P|-3/5/20`).
+- `code_current`: SMART small-set variant (`k=|V_P|-3/5/20`) for checking
+  sensitivity to the small-variable-set rule.
 - `fixed_5`: best speed/MD-rate tradeoff in Stage 1.
 - `fixed_10`: highest mean MD-rate in Stage 1.
 - `log_2p0`: MAPminer-derived log-fit candidate.
@@ -171,8 +172,9 @@ Policy provenance:
 - The current manuscript text in Section "Identifying the Variable Sets: Verilog
   Analysis" describes the SMART policy: `k=|V_P|-1` for `|V_P|<=5`, `k=5` for
   `5<|V_P|<=400`, and `k=20` for larger sets.
-- The `code_current` arm is retained only as an additional baseline variant for the
-  isolation study, not as the policy described in the manuscript.
+- The `code_current` arm is retained only as a SMART-policy variant for checking
+  sensitivity to the small-variable-set rule, not as the policy described in the
+  manuscript.
 - The final calibrated choice is the MAPminer-derived log-fit policy, represented
   by `log_2p0` in this workspace.
 
