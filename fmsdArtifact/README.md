@@ -50,6 +50,15 @@ make table
 This writes `Table/isolation_study.{csv,md,tex}` from the current `RawData/`
 contents.
 
+To also generate the isolation-study figure, run:
+
+```bash
+make figure
+```
+
+This writes `Table/isolation_study_figure.svg` for quick inspection and
+`Table/isolation_study_figure.tex` for LaTeX/PGFPlots.
+
 ## Review Checklist
 
 Before trusting the results, verify:
