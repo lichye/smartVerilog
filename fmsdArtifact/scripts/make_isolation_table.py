@@ -9,9 +9,9 @@ SUMMARY = TABLE / "policy_summary.csv"
 
 POLICY_LABELS = {
     "log_2p0": r"log-fit ($2.7\log_2 |V_P|$)",
-    "paper_old": r"piecewise ($|V_P|-1$ for small $|V_P|$)",
+    "paper_old": r"piecewise ($k=|V_P|-1/5/20$)",
     "fixed_5": "fixed $k=5$",
-    "code_current": r"piecewise ($|V_P|-3$ for small $|V_P|$)",
+    "code_current": r"piecewise ($k=|V_P|-3/5/20$)",
     "fixed_10": "fixed $k=10$",
 }
 

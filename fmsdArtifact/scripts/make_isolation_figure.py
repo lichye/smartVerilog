@@ -12,9 +12,9 @@ SUMMARY = TABLE / "policy_summary.csv"
 POLICY_ORDER = ["log_2p0", "paper_old", "fixed_5", "code_current", "fixed_10"]
 DISPLAY = {
     "log_2p0": "Log fit",
-    "paper_old": "Piecewise V-1",
+    "paper_old": "Small-set k=V-1",
     "fixed_5": r"Fixed k=5",
-    "code_current": "Piecewise V-3",
+    "code_current": "Small-set k=V-3",
     "fixed_10": r"Fixed k=10",
 }
 
