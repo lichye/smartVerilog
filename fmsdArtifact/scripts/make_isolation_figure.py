@@ -12,9 +12,9 @@ SUMMARY = TABLE / "policy_summary.csv"
 POLICY_ORDER = ["log_2p0", "paper_old", "fixed_5", "code_current", "fixed_10"]
 DISPLAY = {
     "log_2p0": "MAPminer log-fit",
-    "paper_old": "SMART paper",
+    "paper_old": "SMART policy",
     "fixed_5": r"Fixed k=5 control",
-    "code_current": "SMART code",
+    "code_current": "Baseline variant",
     "fixed_10": r"Fixed k=10 control",
 }
 

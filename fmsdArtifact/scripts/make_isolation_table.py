@@ -9,9 +9,9 @@ SUMMARY = TABLE / "policy_summary.csv"
 
 POLICY_LABELS = {
     "log_2p0": r"MAPminer log-fit ($2.7\log_2 |V_P|$)",
-    "paper_old": r"SMART paper policy ($k=|V_P|-1/5/20$)",
+    "paper_old": r"SMART policy ($k=|V_P|-1/5/20$)",
     "fixed_5": "fixed-control $k=5$",
-    "code_current": r"SMART code policy ($k=|V_P|-3/5/20$)",
+    "code_current": r"baseline variant ($k=|V_P|-3/5/20$)",
     "fixed_10": "fixed-control $k=10$",
 }
 
