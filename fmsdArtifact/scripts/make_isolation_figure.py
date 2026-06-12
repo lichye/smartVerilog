@@ -11,11 +11,11 @@ SUMMARY = TABLE / "policy_summary.csv"
 
 POLICY_ORDER = ["log_2p0", "paper_old", "fixed_5", "code_current", "fixed_10"]
 DISPLAY = {
-    "log_2p0": "log-fit",
-    "paper_old": "old-paper",
-    "fixed_5": "fixed-5",
-    "code_current": "current",
-    "fixed_10": "fixed-10",
+    "log_2p0": "Calibrated",
+    "paper_old": "Original",
+    "fixed_5": r"Fixed k=5",
+    "code_current": "Current",
+    "fixed_10": r"Fixed k=10",
 }
 
 COLORS = {
