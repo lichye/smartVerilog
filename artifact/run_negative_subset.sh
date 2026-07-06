@@ -46,6 +46,8 @@ EOF
 
 run_many() {
     local active=0
+    local fail=0
+    local pid
     for mode in "${MODES[@]}"; do
         for benchmark in "${BENCHMARKS[@]}"; do
             echo "=== negative subset: ${mode} / ${benchmark} ==="
@@ -55,15 +57,19 @@ run_many() {
             "${SCRIPT_DIR}/run_negative.sh" "${mode}" "${benchmark}" &
             active=$((active + 1))
             if [ "$active" -ge "$PARALLEL" ]; then
-                wait -n
+                # Reap one child; record a failure instead of letting errexit
+                # cancel the rest of the matrix (each failure is already
+                # recorded in its result directory and handled downstream by
+                # the analyzer).
+                if ! wait -n; then
+                    fail=1
+                fi
                 active=$((active - 1))
             fi
         done
     done
-    # Drain remaining children one by one so a failure in any of them is
-    # reported (a bare `wait` would discard their exit statuses).
-    local fail=0
-    local pid
+    # Drain remaining children one by one, accumulating failures into the
+    # same flag (a bare `wait` would discard their exit statuses).
     for pid in $(jobs -p); do
         wait "$pid" || fail=1
     done
