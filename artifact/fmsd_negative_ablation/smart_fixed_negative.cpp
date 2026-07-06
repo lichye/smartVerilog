@@ -124,7 +124,23 @@ int main(int argc, char* argv[]){
     checker->setSignals(&fullSignals);
     StateMaker fullStateMaker(&fullSignals);
     fixedFullNegativeState = createNegativeStateFrom(&fullStateMaker);
+    // The retry loop in createNegativeStateFrom can exhaust its retry limit
+    // and return a state whose reachability was never (re)checked. In fixed
+    // mode that single state is injected into every subset's SyGuS query for
+    // the whole run, so re-check it once here and record a warning, making an
+    // invalid experimental arm detectable post-hoc.
+    bool fixedMayBeReachable = checker->checkStateReachability(fixedFullNegativeState);
     writeFixedNegativeAudit(fullSignals, fixedFullNegativeState, "runtime/fixed_negative.txt");
+    if(fixedMayBeReachable){
+      append_with_lock_posix(
+          "runtime/fixed_negative.txt",
+          "# WARNING: core_id=" + core_id +
+          " fixed negative state may be reachable (retry limit hit)\n");
+      writeStringToFile(
+          "log.txt",
+          "WARNING: fixed negative state may be reachable (retry limit hit)\n",
+          std::ios::out | std::ios::app);
+    }
     writeStringToFile(
         "log.txt",
         "Fixed_negative=true; using global full-state negative projected by signal name\n",
@@ -424,6 +440,28 @@ void writeFixedNegativeAudit(const std::vector<Signal>& fullSignals,
     out << "# core_id=" << core_id << "\n";
     out << "# full_signal_count=" << fullSignals.size() << "\n";
     out << fixedState->toString();
+  }
+  else{
+    // Another core (or a stale file from a prior run) already recorded the
+    // fixed negative state. Compare its state portion (non-comment lines)
+    // against this core's state so divergence is detectable post-hoc.
+    std::ifstream in(path);
+    std::stringstream recordedState;
+    std::string line;
+    while(std::getline(in, line)){
+      if(!line.empty() && line[0] == '#'){
+        continue;
+      }
+      recordedState << line << "\n";
+    }
+    if(recordedState.str() != fixedState->toString()){
+      std::ofstream out(path, std::ios::app);
+      out << "# WARNING: core_id=" << core_id
+          << " computed a different fixed negative state\n";
+      std::cerr << "Warning: core_id=" << core_id
+                << " computed a fixed negative state that differs from "
+                << path << std::endl;
+    }
   }
 
   ::flock(fd, LOCK_UN);
