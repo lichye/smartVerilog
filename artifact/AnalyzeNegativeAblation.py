@@ -66,12 +66,25 @@ def collect(raw_data: Path) -> dict[tuple[str, str], dict]:
             exp_dir = raw_data / f"smart_{mode}neg_{benchmark}"
             metadata = parse_metadata(exp_dir / "negative_metadata.txt")
             result_file = find_result_file(exp_dir, benchmark)
+            status = metadata.get("status")
             row = {
                 "mode": mode,
                 "benchmark": benchmark,
-                "status": metadata.get("status", "missing_metadata"),
+                "status": status if status is not None else "missing_metadata",
             }
-            if result_file is None:
+            if status is None:
+                # Interrupted run: metadata is the last thing run_negative.sh
+                # writes, so its absence means the run never finished. A stale
+                # result file must not contribute numbers. A fully missing
+                # directory stays "missing_result".
+                row["parse_status"] = (
+                    "missing_metadata" if result_file is not None else "missing_result"
+                )
+            elif status != "0":
+                # Failed run: partial results may have been copied, but they
+                # must not contribute numbers.
+                row["parse_status"] = "failed_run"
+            elif result_file is None:
                 row["parse_status"] = "missing_result"
             else:
                 row.update(parse_result(result_file))
