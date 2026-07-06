@@ -1,0 +1,4 @@
+mode=fixed
+benchmark=s820
+config=smart_fixedneg
+status=0

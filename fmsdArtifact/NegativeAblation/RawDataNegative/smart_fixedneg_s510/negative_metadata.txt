@@ -1,0 +1,4 @@
+mode=fixed
+benchmark=s510
+config=smart_fixedneg
+status=0

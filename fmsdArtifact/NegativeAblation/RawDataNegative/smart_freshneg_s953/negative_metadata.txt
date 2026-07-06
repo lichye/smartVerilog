@@ -1,0 +1,4 @@
+mode=fresh
+benchmark=s953
+config=smart
+status=0

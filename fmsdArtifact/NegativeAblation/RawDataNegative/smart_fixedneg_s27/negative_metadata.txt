@@ -1,0 +1,4 @@
+mode=fixed
+benchmark=s27
+config=smart_fixedneg
+status=0

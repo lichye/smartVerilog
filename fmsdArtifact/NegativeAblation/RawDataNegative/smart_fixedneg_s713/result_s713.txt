@@ -1,0 +1,21 @@
+
+Total runtime: 100.25022053718567
+Pre analysis Time: 0.13044953346252441
+Total Smart Time: 100.11963272094727
+Total MUS Time: 0
+Total Minimizer Time: 0
+We found 134 assertions
+
+The number of verified assertions is: 134
+The number of assertions is: 134
+The Verified correctness(VC) rate is: 100.0
+
+FM Checker Total Calls: 602
+FM Checker Total Time: 32.34546300000004 seconds
+CVC5 Total Calls: 690
+CVC5 Total Time: 11.116561999999998 seconds
+
+Found mutations: 254
+Total mutations(Without timeout file): 416
+The Mutation Detection(MD) rate: 61.057692307692314
+

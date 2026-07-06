@@ -1,0 +1,4 @@
+mode=fixed
+benchmark=s386
+config=smart_fixedneg
+status=0

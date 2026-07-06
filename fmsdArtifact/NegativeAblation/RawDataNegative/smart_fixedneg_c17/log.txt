@@ -1,0 +1,602 @@
+Fixed_negative=true; using global full-state negative projected by signal name
+This 1 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005263 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014201 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 2 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005083 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.029190 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 3 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004974 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028054 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 4 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005194 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014519 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 5 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005212 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027826 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 6 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005109 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027474 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 7 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005137 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027844 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 8 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005127 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014083 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 9 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005135 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.037401 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 10 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005229 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.053519 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 11 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005327 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.066557 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 12 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005153 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013532 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 13 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005201 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013626 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 14 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005219 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027468 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 15 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005158 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.041641 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 16 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005155 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.056227 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 17 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005099 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.030927 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 18 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004945 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028275 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 19 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005184 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.040907 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 20 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005149 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013871 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 21 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005079 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028934 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 22 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005001 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013770 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 23 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005148 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027758 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 24 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005164 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013257 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 25 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005122 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.024607 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 26 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005208 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.043002 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 27 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005094 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013658 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 28 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004991 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027831 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 29 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005081 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013555 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 30 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.004972 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.050869 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 31 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005093 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.051925 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 32 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005127 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.038967 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 33 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005135 seconds
+CVC5 are called 5 times
+CVC5 Timer: 0.068149 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 34 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005102 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.055136 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 35 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005202 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013674 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 36 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005207 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013791 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 37 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005000 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013359 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 38 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005232 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013345 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 39 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005116 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027738 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 40 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005180 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.030105 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 41 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005069 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013638 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 42 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005166 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.041503 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 43 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005194 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013728 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 44 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005127 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013785 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 45 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005204 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.029939 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 46 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005107 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.038795 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 47 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005205 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013648 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 48 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005095 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.059202 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 49 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005152 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013710 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 50 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005098 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013367 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 51 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005091 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.029187 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 52 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005223 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.053835 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 53 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005039 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.038547 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 54 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005036 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013642 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 55 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005129 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027452 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 56 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005002 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.038599 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 57 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005269 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013798 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 58 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005085 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013934 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 59 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005140 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013585 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 60 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005043 seconds
+CVC5 are called 5 times
+CVC5 Timer: 0.068469 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 61 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004985 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013632 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 62 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005241 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.040833 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 63 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005251 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.043629 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 64 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005120 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013598 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 65 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005104 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027500 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 66 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.004974 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.038086 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 67 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005171 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027336 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 68 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005165 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.040798 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 69 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005169 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.037909 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 70 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005125 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027605 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 71 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004969 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027450 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 72 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005203 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.041845 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 73 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005237 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027277 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 74 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005152 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013573 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 75 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005156 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.029642 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 76 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005136 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027608 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 77 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004931 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013776 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 78 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005058 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.053513 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 79 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005166 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013881 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 80 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005162 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013535 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 81 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005049 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.024089 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 82 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005082 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013810 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 83 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005111 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027118 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 84 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.005222 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027068 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 85 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004956 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028119 seconds
+
+Fixed_negative=true; using global full-state negative projected by signal name
+This 86 's Result: -1(Sygus infeasible)
+FM checker are called 2 times
+FM checker Timer: 0.005102 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.052834 seconds
+

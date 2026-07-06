@@ -1,0 +1,4 @@
+mode=fresh
+benchmark=c1355
+config=smart
+status=0

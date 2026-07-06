@@ -1,0 +1,4 @@
+mode=fixed
+benchmark=c17
+config=smart_fixedneg
+status=0

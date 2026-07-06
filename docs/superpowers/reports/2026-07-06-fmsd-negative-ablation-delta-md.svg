@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#1f2937}.title{font-size:25px;font-weight:700}.sub{font-size:15px;fill:#4b5563}.axis{font-size:12px;fill:#4b5563}.tick{stroke:#e5e7eb;stroke-width:1}.zero{stroke:#111827;stroke-width:1.4}.mean{stroke:#7c3aed;stroke-width:2;stroke-dasharray:7 5}.neg{fill:#2563eb}.pos{fill:#d97706}.eq{fill:#6b7280}</style>
+<text class="title" x="72" y="36">FMSD Negative Example Ablation: MD-rate Delta</text>
+<text class="sub" x="72" y="60">Delta = fixed - fresh. Negative bars mean fresh negative examples achieved higher mutation detection.</text>
+<text class="sub" x="72" y="80">22/22 valid comparisons | fixed lower/equal/higher: 15/1/6 | mean delta: -11.54 percentage points</text>
+<line class="tick" x1="72" y1="516.0" x2="1144" y2="516.0"/>
+<text class="axis" x="62" y="520.0" text-anchor="end">-40</text>
+<line class="tick" x1="72" y1="430.0" x2="1144" y2="430.0"/>
+<text class="axis" x="62" y="434.0" text-anchor="end">-30</text>
+<line class="tick" x1="72" y1="344.0" x2="1144" y2="344.0"/>
+<text class="axis" x="62" y="348.0" text-anchor="end">-20</text>
+<line class="tick" x1="72" y1="258.0" x2="1144" y2="258.0"/>
+<text class="axis" x="62" y="262.0" text-anchor="end">-10</text>
+<line class="zero" x1="72" y1="172.0" x2="1144" y2="172.0"/>
+<text class="axis" x="62" y="176.0" text-anchor="end">0</text>
+<line class="tick" x1="72" y1="86.0" x2="1144" y2="86.0"/>
+<text class="axis" x="62" y="90.0" text-anchor="end">10</text>
+<text class="axis" x="18" y="301.0" transform="rotate(-90 18 301.0)" text-anchor="middle">MD-rate delta, percentage points</text>
+<line class="mean" x1="72" y1="271.2" x2="1144" y2="271.2"/>
+<text class="axis" x="1140" y="264.2" text-anchor="end" fill="#7c3aed">mean -11.54</text>
+<rect class="neg" x="72.0" y="172.0" width="44.0" height="143.3" rx="2"/>
+<text class="axis" x="94.0" y="548" text-anchor="end" transform="rotate(-55 94.0 548)">c17</text>
+<title>c17: fixed - fresh = -16.67 pp</title>
+<rect class="neg" x="121.0" y="172.0" width="44.0" height="317.1" rx="2"/>
+<text class="axis" x="142.9" y="548" text-anchor="end" transform="rotate(-55 142.9 548)">c432</text>
+<title>c432: fixed - fresh = -36.88 pp</title>
+<rect class="neg" x="169.9" y="172.0" width="44.0" height="80.9" rx="2"/>
+<text class="axis" x="191.9" y="548" text-anchor="end" transform="rotate(-55 191.9 548)">c499</text>
+<title>c499: fixed - fresh = -9.41 pp</title>
+<rect class="neg" x="218.9" y="172.0" width="44.0" height="110.0" rx="2"/>
+<text class="axis" x="240.8" y="548" text-anchor="end" transform="rotate(-55 240.8 548)">c880</text>
+<title>c880: fixed - fresh = -12.79 pp</title>
+<rect class="neg" x="267.8" y="172.0" width="44.0" height="170.1" rx="2"/>
+<text class="axis" x="289.8" y="548" text-anchor="end" transform="rotate(-55 289.8 548)">c1355</text>
+<title>c1355: fixed - fresh = -19.78 pp</title>
+<rect class="eq" x="316.8" y="172.0" width="44.0" height="1.0" rx="2"/>
+<text class="axis" x="338.8" y="548" text-anchor="end" transform="rotate(-55 338.8 548)">s27</text>
+<title>s27: fixed - fresh = 0.00 pp</title>
+<rect class="neg" x="365.7" y="172.0" width="44.0" height="62.8" rx="2"/>
+<text class="axis" x="387.7" y="548" text-anchor="end" transform="rotate(-55 387.7 548)">s298</text>
+<title>s298: fixed - fresh = -7.30 pp</title>
+<rect class="neg" x="414.7" y="172.0" width="44.0" height="221.0" rx="2"/>
+<text class="axis" x="436.7" y="548" text-anchor="end" transform="rotate(-55 436.7 548)">s344</text>
+<title>s344: fixed - fresh = -25.70 pp</title>
+<rect class="neg" x="463.6" y="172.0" width="44.0" height="167.2" rx="2"/>
+<text class="axis" x="485.6" y="548" text-anchor="end" transform="rotate(-55 485.6 548)">s349</text>
+<title>s349: fixed - fresh = -19.44 pp</title>
+<rect class="pos" x="512.6" y="167.3" width="44.0" height="4.7" rx="2"/>
+<text class="axis" x="534.6" y="548" text-anchor="end" transform="rotate(-55 534.6 548)">s382</text>
+<title>s382: fixed - fresh = 0.55 pp</title>
+<rect class="neg" x="561.5" y="172.0" width="44.0" height="285.0" rx="2"/>
+<text class="axis" x="583.5" y="548" text-anchor="end" transform="rotate(-55 583.5 548)">s386</text>
+<title>s386: fixed - fresh = -33.14 pp</title>
+<rect class="neg" x="610.5" y="172.0" width="44.0" height="137.2" rx="2"/>
+<text class="axis" x="632.5" y="548" text-anchor="end" transform="rotate(-55 632.5 548)">s400</text>
+<title>s400: fixed - fresh = -15.96 pp</title>
+<rect class="pos" x="659.5" y="150.3" width="44.0" height="21.7" rx="2"/>
+<text class="axis" x="681.4" y="548" text-anchor="end" transform="rotate(-55 681.4 548)">s420</text>
+<title>s420: fixed - fresh = 2.52 pp</title>
+<rect class="pos" x="708.4" y="147.0" width="44.0" height="25.0" rx="2"/>
+<text class="axis" x="730.4" y="548" text-anchor="end" transform="rotate(-55 730.4 548)">s444</text>
+<title>s444: fixed - fresh = 2.91 pp</title>
+<rect class="pos" x="757.4" y="125.3" width="44.0" height="46.7" rx="2"/>
+<text class="axis" x="779.3" y="548" text-anchor="end" transform="rotate(-55 779.3 548)">s510</text>
+<title>s510: fixed - fresh = 5.43 pp</title>
+<rect class="pos" x="806.3" y="152.7" width="44.0" height="19.3" rx="2"/>
+<text class="axis" x="828.3" y="548" text-anchor="end" transform="rotate(-55 828.3 548)">s641</text>
+<title>s641: fixed - fresh = 2.24 pp</title>
+<rect class="pos" x="855.3" y="151.3" width="44.0" height="20.7" rx="2"/>
+<text class="axis" x="877.2" y="548" text-anchor="end" transform="rotate(-55 877.2 548)">s713</text>
+<title>s713: fixed - fresh = 2.40 pp</title>
+<rect class="neg" x="904.2" y="172.0" width="44.0" height="314.6" rx="2"/>
+<text class="axis" x="926.2" y="548" text-anchor="end" transform="rotate(-55 926.2 548)">s820</text>
+<title>s820: fixed - fresh = -36.58 pp</title>
+<rect class="neg" x="953.2" y="172.0" width="44.0" height="113.3" rx="2"/>
+<text class="axis" x="975.2" y="548" text-anchor="end" transform="rotate(-55 975.2 548)">s832</text>
+<title>s832: fixed - fresh = -13.18 pp</title>
+<rect class="neg" x="1002.1" y="172.0" width="44.0" height="60.7" rx="2"/>
+<text class="axis" x="1024.1" y="548" text-anchor="end" transform="rotate(-55 1024.1 548)">s838</text>
+<title>s838: fixed - fresh = -7.05 pp</title>
+<rect class="neg" x="1051.1" y="172.0" width="44.0" height="70.3" rx="2"/>
+<text class="axis" x="1073.1" y="548" text-anchor="end" transform="rotate(-55 1073.1 548)">s953</text>
+<title>s953: fixed - fresh = -8.18 pp</title>
+<rect class="neg" x="1100.0" y="172.0" width="44.0" height="67.5" rx="2"/>
+<text class="axis" x="1122.0" y="548" text-anchor="end" transform="rotate(-55 1122.0 548)">s1488</text>
+<title>s1488: fixed - fresh = -7.84 pp</title>
+<rect class="neg" x="72" y="582" width="16" height="10" rx="2"/><text class="axis" x="94" y="592">fresh higher</text>
+<rect class="pos" x="198" y="582" width="16" height="10" rx="2"/><text class="axis" x="220" y="592">fixed higher</text>
+<line class="mean" x1="332" y1="587" x2="364" y2="587"/><text class="axis" x="372" y="592">mean delta</text>
+</svg>

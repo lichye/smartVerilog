@@ -1,0 +1,38 @@
+FMSD Negative Example Ablation
+==============================
+
+expected_rows: 22
+valid_rows: 22
+fixed_lower: 15
+fixed_equal: 1
+fixed_higher: 6
+mean_fresh_md_rate: 66.72
+mean_fixed_md_rate: 55.19
+mean_delta_md_rate: -11.54
+mean_fresh_assertions: 219.50
+mean_fixed_assertions: 163.05
+mean_fresh_runtime_s: 82.02
+mean_fixed_runtime_s: 92.93
+
+c17: fresh_md=100.00, fixed_md=83.33, delta=-16.67, fresh_A=33, fixed_A=9, status=ok/ok
+c432: fresh_md=95.62, fixed_md=58.75, delta=-36.88, fresh_A=188, fixed_A=57, status=ok/ok
+c499: fresh_md=45.54, fixed_md=36.14, delta=-9.41, fresh_A=301, fixed_A=121, status=ok/ok
+c880: fresh_md=49.09, fixed_md=36.29, delta=-12.79, fresh_A=140, fixed_A=105, status=ok/ok
+c1355: fresh_md=52.75, fixed_md=32.97, delta=-19.78, fresh_A=392, fixed_A=390, status=ok/ok
+s27: fresh_md=88.24, fixed_md=88.24, delta=0.00, fresh_A=54, fixed_A=33, status=ok/ok
+s298: fresh_md=70.80, fixed_md=63.50, delta=-7.30, fresh_A=220, fixed_A=174, status=ok/ok
+s344: fresh_md=79.33, fixed_md=53.63, delta=-25.70, fresh_A=246, fixed_A=174, status=ok/ok
+s349: fresh_md=73.33, fixed_md=53.89, delta=-19.44, fresh_A=229, fixed_A=187, status=ok/ok
+s382: fresh_md=62.84, fixed_md=63.39, delta=0.55, fresh_A=257, fixed_A=207, status=ok/ok
+s386: fresh_md=86.39, fixed_md=53.25, delta=-33.14, fresh_A=180, fixed_A=140, status=ok/ok
+s400: fresh_md=73.94, fixed_md=57.98, delta=-15.96, fresh_A=254, fixed_A=201, status=ok/ok
+s420: fresh_md=65.13, fixed_md=67.65, delta=2.52, fresh_A=344, fixed_A=290, status=ok/ok
+s444: fresh_md=62.14, fixed_md=65.05, delta=2.91, fresh_A=245, fixed_A=166, status=ok/ok
+s510: fresh_md=51.13, fixed_md=56.56, delta=5.43, fresh_A=187, fixed_A=119, status=ok/ok
+s641: fresh_md=64.68, fixed_md=66.92, delta=2.24, fresh_A=162, fixed_A=181, status=ok/ok
+s713: fresh_md=58.65, fixed_md=61.06, delta=2.40, fresh_A=168, fixed_A=134, status=ok/ok
+s820: fresh_md=77.18, fixed_md=40.60, delta=-36.58, fresh_A=299, fixed_A=219, status=ok/ok
+s832: fresh_md=53.04, fixed_md=39.86, delta=-13.18, fresh_A=281, fixed_A=193, status=ok/ok
+s838: fresh_md=48.13, fixed_md=41.08, delta=-7.05, fresh_A=250, fixed_A=164, status=ok/ok
+s953: fresh_md=48.60, fixed_md=40.42, delta=-8.18, fresh_A=168, fixed_A=103, status=ok/ok
+s1488: fresh_md=61.39, fixed_md=53.54, delta=-7.84, fresh_A=231, fixed_A=220, status=ok/ok

@@ -1,0 +1,516 @@
+This 1 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002312 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.033753 seconds
+
+This 2 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006406 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.043480 seconds
+
+This 3 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002000 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.015776 seconds
+
+This 4 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006332 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013572 seconds
+
+This 5 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002075 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014040 seconds
+
+This 6 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002010 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027759 seconds
+
+This 7 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001958 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.049149 seconds
+
+This 8 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006462 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013364 seconds
+
+This 9 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004175 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.032009 seconds
+
+This 10 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002040 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.068327 seconds
+
+This 11 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006264 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.041697 seconds
+
+This 12 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006294 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014033 seconds
+
+This 13 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002101 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.032689 seconds
+
+This 14 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006220 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013957 seconds
+
+This 15 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006221 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013962 seconds
+
+This 16 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002008 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.053028 seconds
+
+This 17 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004251 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.031772 seconds
+
+This 18 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006073 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014287 seconds
+
+This 19 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006062 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028264 seconds
+
+This 20 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004207 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.044228 seconds
+
+This 21 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002063 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.033327 seconds
+
+This 22 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002105 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.032436 seconds
+
+This 23 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001822 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.026929 seconds
+
+This 24 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004049 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.016748 seconds
+
+This 25 's Result: -1(Sygus infeasible)
+FM checker are called 5 times
+FM checker Timer: 0.010264 seconds
+CVC5 are called 5 times
+CVC5 Timer: 0.070636 seconds
+
+This 26 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005978 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.041697 seconds
+
+This 27 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003950 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.034280 seconds
+
+This 28 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002000 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027593 seconds
+
+This 29 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001978 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013748 seconds
+
+This 30 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006060 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013461 seconds
+
+This 31 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005916 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013765 seconds
+
+This 32 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001880 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028339 seconds
+
+This 33 's Result: 1
+FM checker are called 4 times
+FM checker Timer: 0.008000 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.043802 seconds
+
+This 34 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001910 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.046755 seconds
+
+This 35 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005953 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014222 seconds
+
+This 36 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005922 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013357 seconds
+
+This 37 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005752 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013509 seconds
+
+This 38 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003967 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.086638 seconds
+
+This 39 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003839 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.031414 seconds
+
+This 40 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005985 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013573 seconds
+
+This 41 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003964 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.047263 seconds
+
+This 42 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006104 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013720 seconds
+
+This 43 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001972 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.029773 seconds
+
+This 44 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006050 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013790 seconds
+
+This 45 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005852 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013830 seconds
+
+This 46 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006055 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027877 seconds
+
+This 47 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003928 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.034846 seconds
+
+This 48 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001857 seconds
+CVC5 are called 4 times
+CVC5 Timer: 0.059200 seconds
+
+This 49 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003926 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.017985 seconds
+
+This 50 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001981 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027507 seconds
+
+This 51 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005969 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013230 seconds
+
+This 52 's Result: 1
+FM checker are called 4 times
+FM checker Timer: 0.007886 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.028757 seconds
+
+This 53 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006133 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027370 seconds
+
+This 54 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.002011 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013790 seconds
+
+This 55 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006093 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014065 seconds
+
+This 56 's Result: -1(Sygus infeasible)
+FM checker are called 5 times
+FM checker Timer: 0.010024 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.024790 seconds
+
+This 57 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003980 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.016692 seconds
+
+This 58 's Result: 1
+FM checker are called 4 times
+FM checker Timer: 0.007854 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013797 seconds
+
+This 59 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003931 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.017116 seconds
+
+This 60 's Result: 1
+FM checker are called 4 times
+FM checker Timer: 0.007831 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.043013 seconds
+
+This 61 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003771 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.051404 seconds
+
+This 62 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006216 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013565 seconds
+
+This 63 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006004 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013933 seconds
+
+This 64 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004012 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.035256 seconds
+
+This 65 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006014 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013824 seconds
+
+This 66 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003941 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.032734 seconds
+
+This 67 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005883 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013392 seconds
+
+This 68 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005898 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.042036 seconds
+
+This 69 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.003880 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.048517 seconds
+
+This 70 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005992 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013620 seconds
+
+This 71 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005831 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013830 seconds
+
+This 72 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006012 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027423 seconds
+
+This 73 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001939 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.026904 seconds
+
+This 74 's Result: 1
+FM checker are called 2 times
+FM checker Timer: 0.004014 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.032516 seconds
+
+This 75 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006000 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013837 seconds
+
+This 76 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001947 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027160 seconds
+
+This 77 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.006021 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014032 seconds
+
+This 78 's Result: -1(Sygus infeasible)
+FM checker are called 5 times
+FM checker Timer: 0.010009 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.023960 seconds
+
+This 79 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001999 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.014637 seconds
+
+This 80 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001957 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013627 seconds
+
+This 81 's Result: 1
+FM checker are called 5 times
+FM checker Timer: 0.010044 seconds
+CVC5 are called 3 times
+CVC5 Timer: 0.045057 seconds
+
+This 82 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005771 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013546 seconds
+
+This 83 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001949 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027538 seconds
+
+This 84 's Result: 1
+FM checker are called 1 times
+FM checker Timer: 0.001904 seconds
+CVC5 are called 2 times
+CVC5 Timer: 0.027060 seconds
+
+This 85 's Result: 1
+FM checker are called 3 times
+FM checker Timer: 0.005817 seconds
+CVC5 are called 1 times
+CVC5 Timer: 0.013888 seconds
+
+This 86 's Result: 0
+FM checker are called 5 times
+FM checker Timer: 0.009859 seconds
+CVC5 are called 6 times
+CVC5 Timer: 0.109811 seconds
+

@@ -1,0 +1,7 @@
+Simulation time: 6.054401874542236
+Compile time: 6.9874796867370605
+Setup time: 13.055444478988647
+--------------------------------------
+Block 1:
+	Found 187 assertions
+	Smart time taken: 50.069478034973145 seconds
