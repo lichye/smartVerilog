@@ -372,27 +372,15 @@ State* createGuaranteedUnreachableState(StateMaker* maker, int maxAttempts){
   for(int attempt = 0; attempt < maxAttempts; attempt++){
     State* candidate = maker->makeRandomState();
     if(!checker->checkStateReachability(candidate)){
-      writeStringToFile(
-          "log.txt",
-          "Fixed negative accepted after " + std::to_string(attempt + 1) +
-          " attempt(s) (core_id=" + core_id + ")\n",
-          std::ios::out | std::ios::app);
       return candidate;
     }
     delete candidate;
-    writeStringToFile(
-        "log.txt",
-        "Fixed negative attempt " + std::to_string(attempt + 1) +
-        " rejected as reachable (core_id=" + core_id + ")\n",
-        std::ios::out | std::ios::app);
   }
 
   writeStringToFile(
       "log.txt",
-      "ERROR: failed to find unreachable fixed negative state (core_id=" +
-      core_id + ", attempts=" + std::to_string(maxAttempts) + ")\n",
+      "ERROR: failed to find unreachable fixed negative state\n",
       std::ios::out | std::ios::app);
-  fs::remove_all(smt_path);
   exit(2);
 }
 
