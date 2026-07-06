@@ -59,6 +59,7 @@ bool append_with_lock_posix(const std::string&, const std::string&);
 SygusFunction* parseSygusFunction(const std::string&,SyGuSGenerater*,bool);
 State* createNegativeState();
 State* createNegativeStateFrom(StateMaker* maker);
+State* createGuaranteedUnreachableState(StateMaker* maker, int maxAttempts);
 State* projectStateBySignalName(State* fullState,
                                 const std::vector<Signal>& fullSignals,
                                 std::vector<Signal>* subsetSignals);
@@ -123,24 +124,8 @@ int main(int argc, char* argv[]){
   if(fixedNegative){
     checker->setSignals(&fullSignals);
     StateMaker fullStateMaker(&fullSignals);
-    fixedFullNegativeState = createNegativeStateFrom(&fullStateMaker);
-    // The retry loop in createNegativeStateFrom can exhaust its retry limit
-    // and return a state whose reachability was never (re)checked. In fixed
-    // mode that single state is injected into every subset's SyGuS query for
-    // the whole run, so re-check it once here and record a warning, making an
-    // invalid experimental arm detectable post-hoc.
-    bool fixedMayBeReachable = checker->checkStateReachability(fixedFullNegativeState);
+    fixedFullNegativeState = createGuaranteedUnreachableState(&fullStateMaker, 100);
     writeFixedNegativeAudit(fullSignals, fixedFullNegativeState, "runtime/fixed_negative.txt");
-    if(fixedMayBeReachable){
-      append_with_lock_posix(
-          "runtime/fixed_negative.txt",
-          "# WARNING: core_id=" + core_id +
-          " fixed negative state may be reachable (retry limit hit)\n");
-      writeStringToFile(
-          "log.txt",
-          "WARNING: fixed negative state may be reachable (retry limit hit)\n",
-          std::ios::out | std::ios::app);
-    }
     writeStringToFile(
         "log.txt",
         "Fixed_negative=true; using global full-state negative projected by signal name\n",
@@ -376,6 +361,27 @@ State* createNegativeStateFrom(StateMaker* maker){
 
 State* createNegativeState(){
   return createNegativeStateFrom(stateMaker);
+}
+
+// Fixed-mode only: the fixed arm injects one full-design negative state into
+// every subset's SyGuS query for the whole run, so it must be genuinely
+// unreachable. Unlike createNegativeStateFrom, this never returns a state the
+// model checker reported as reachable: it retries up to maxAttempts and then
+// fails the process.
+State* createGuaranteedUnreachableState(StateMaker* maker, int maxAttempts){
+  for(int attempt = 0; attempt < maxAttempts; attempt++){
+    State* candidate = maker->makeRandomState();
+    if(!checker->checkStateReachability(candidate)){
+      return candidate;
+    }
+    delete candidate;
+  }
+
+  writeStringToFile(
+      "log.txt",
+      "ERROR: failed to find unreachable fixed negative state\n",
+      std::ios::out | std::ios::app);
+  exit(2);
 }
 
 bool isFixedNegativeEnabled(const json& configJson){
