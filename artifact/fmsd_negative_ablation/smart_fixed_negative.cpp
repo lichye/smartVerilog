@@ -461,6 +461,14 @@ void writeFixedNegativeAudit(const std::vector<Signal>& fullSignals,
       std::cerr << "Warning: core_id=" << core_id
                 << " computed a fixed negative state that differs from "
                 << path << std::endl;
+      // Mirror the warning into log.txt: the audit file and stderr do not
+      // survive the containerized run (only top-level *.txt are exported),
+      // so this is the copy that stays visible post-hoc.
+      writeStringToFile(
+          "log.txt",
+          "WARNING: core_id=" + core_id +
+          " computed a different fixed negative state\n",
+          std::ios::out | std::ios::app);
     }
   }
 
