@@ -17,9 +17,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Forward Ctrl-C / TERM to all in-flight children so their containers are
 # cleaned up (run_negative.sh removes its container via an EXIT trap when it
-# receives SIGTERM).  Reset the traps first so the group-wide TERM does not
-# re-enter this handler.
-trap 'trap - INT TERM; kill -TERM 0 2>/dev/null; wait' INT TERM
+# receives SIGTERM).  Ignore INT/TERM in the driver first so the group-wide
+# TERM from `kill -TERM 0` neither kills the driver nor re-enters this
+# handler, letting `wait` block until the children finish their cleanup.
+trap 'trap "" INT TERM; kill -TERM 0 2>/dev/null; wait' INT TERM
 
 usage() {
     cat <<'EOF'
