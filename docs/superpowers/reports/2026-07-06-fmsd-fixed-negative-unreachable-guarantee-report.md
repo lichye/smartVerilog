@@ -2,8 +2,13 @@
 
 ## Commit range
 
-Relevant range: `c07a869..be62043`
+Relevant range: `c07a869..HEAD`
 
+Key commits:
+
+- `0c846d1` fix: repair reachability EBMC command spacing
+- `8d49faf` docs: record clean fixed-negative smoke blocker
+- `c5c2020` docs: fixed-negative unreachable guarantee completion report
 - `be62043` fix: guarantee fixed negative state is unreachable or fail the run
 - `0137796` docs: describe fixed-negative unreachability guarantee
 - `b196d6f` fix: leave log evidence while sampling fixed negative state
@@ -12,10 +17,12 @@ Relevant range: `c07a869..be62043`
 ## Files changed
 
 - `artifact/fmsd_negative_ablation/smart_fixed_negative.cpp`
+- `artifact/run_negative.sh`
 - `artifact/README.md`
 - `docs/superpowers/plans/2026-07-06-fmsd-negative-example-ablation-implementation.md`
 - `docs/superpowers/plans/2026-07-06-fmsd-fixed-negative-unreachable-guarantee.md` (this work's plan)
 - `docs/superpowers/reports/2026-07-06-fmsd-fixed-negative-unreachable-guarantee-report.md`
+- `smart/src/helper/VerilogChecker.cpp`
 
 ## Exact behavior change
 
@@ -32,6 +39,15 @@ fail, it writes `ERROR: failed to find unreachable fixed negative state` to
 `log.txt` and exits with code 2. The `fixedMayBeReachable` warning path was
 removed entirely. Fresh mode (`createNegativeState` /
 `createNegativeStateFrom`) is unchanged.
+
+Scope expansion: clean smoke verification exposed that the no-arg
+`VerilogChecker::runEBMC()` command was missing a space between
+`formalFilePath` and `-D FORMAL`, producing `ebmc <formalFilePath>-D FORMAL`
+for reachability checks. Because `checkStateReachability()` depends on that
+overload, the fixed-negative guarantee's verification would otherwise depend on
+a dirty checkout. Commit `0c846d1` fixes the default source command and teaches
+`artifact/run_negative.sh` to apply the same one-line fix inside the prebuilt
+artifact container before `run.py` recompiles `smart.out`.
 
 ## Verification commands and outcomes
 
@@ -130,23 +146,64 @@ config=smart_fixedneg
 status=1
 ```
 
-Root cause found after final review: the passing smoke run above used
-pre-existing dirty workspace changes in `artifact/run_negative.sh` and
-`smart/src/helper/VerilogChecker.cpp`. The dirty checker fix changes the no-arg
+Root cause: the passing smoke run above initially depended on pre-existing
+dirty workspace changes in `artifact/run_negative.sh` and
+`smart/src/helper/VerilogChecker.cpp`. The checker fix changes the no-arg
 `VerilogChecker::runEBMC()` command from `ebmc <formalFilePath>-D FORMAL` to
 `ebmc <formalFilePath> -D FORMAL`. That no-arg overload is used by
-`checkStateReachability`, so the committed overlay-only snapshot does not
-reproduce the successful c17 smoke run without also applying that checker fix
-inside the artifact container.
+`checkStateReachability`, so the committed overlay-only snapshot could not
+reproduce the successful c17 smoke run until this dependency fix was committed.
+
+After committing `0c846d1`, the clean committed snapshot contains the dependency
+fix:
+
+```text
+$ git archive HEAD | tar -x -C /tmp/smartVerilog-head-clean
+$ cd /tmp/smartVerilog-head-clean
+$ grep -n 'command += "-D FORMAL ";' smart/src/helper/VerilogChecker.cpp; echo clean_bad_pattern_exit=$?
+clean_bad_pattern_exit=1
+
+$ grep -n 'sed -i .*command += .* -D FORMAL' artifact/run_negative.sh; echo clean_runner_patch_exit=$?
+183:    sed -i "s|command += \"-D FORMAL \";|command += \" -D FORMAL \";|" src/helper/VerilogChecker.cpp &&
+clean_runner_patch_exit=0
+```
+
+Clean committed-snapshot rerun after `0c846d1`:
+
+```text
+$ cd /tmp/smartVerilog-head-clean/artifact
+$ ENGINE=podman ./run_negative.sh fixed c17
+Finish running Smart Block, found 9 new assertions
+[13:14:53] Completed check 9/9 assertions
+Finished. Output directory:
+  /tmp/smartVerilog-head-clean/artifact/RawDataNegative/smart_fixedneg_c17
+clean-smoke-exit=0
+
+$ cat RawDataNegative/smart_fixedneg_c17/negative_metadata.txt
+mode=fixed
+benchmark=c17
+config=smart_fixedneg
+status=0
+
+$ grep -rn "Fixed_negative=true" RawDataNegative/smart_fixedneg_c17/ | head -3
+RawDataNegative/smart_fixedneg_c17/log.txt:1:Fixed_negative=true; using global full-state negative projected by signal name
+RawDataNegative/smart_fixedneg_c17/log.txt:8:Fixed_negative=true; using global full-state negative projected by signal name
+RawDataNegative/smart_fixedneg_c17/log.txt:15:Fixed_negative=true; using global full-state negative projected by signal name
+
+$ grep -rn "WARNING.*reachable\|ERROR: failed to find unreachable" RawDataNegative/smart_fixedneg_c17/ || echo "no-warning-no-error"
+no-warning-no-error
+
+$ ls RawDataNegative/smart_fixedneg_c17/result_c17.txt
+RawDataNegative/smart_fixedneg_c17/result_c17.txt
+```
 
 ## Smoke experiments
 
-Partially. `ENGINE=podman ./run_negative.sh fixed c17` completed with
-`smoke-exit=0`, exported metadata with `status=0`, and produced
-`RawDataNegative/smart_fixedneg_c17/result_c17.txt` in the original working
-tree. A clean committed-snapshot rerun failed with `clean-smoke-exit=1`,
-`status=1`, zero generated assertions, and no copied result directory because
-the reachability checker command fix was not part of the committed plan scope.
+Yes. After committing the reachability command dependency fix, the clean
+committed-snapshot rerun of `ENGINE=podman ./run_negative.sh fixed c17`
+completed with `clean-smoke-exit=0`, exported metadata with `status=0`, logged
+the fixed-mode path, produced `RawDataNegative/smart_fixedneg_c17/result_c17.txt`,
+and had no reachable warning or unreachable-state ERROR in exported logs.
 
 No fresh smoke run was run. Fresh mode does not use the overlay path:
 `run_negative.sh fresh <benchmark>` uses the container's unmodified
@@ -160,12 +217,10 @@ confirm the overlay's fresh-mode branch still calls `createNegativeState()`.
 - `artifact/RawDataNegative/smart_fixedneg_c17/` now contains the smoke output.
   Clear any existing fixed/fresh output directory before rerunning the same
   benchmark or launching scripts that refuse to overwrite outputs.
-- The committed overlay-only snapshot does not reproduce the passing c17 smoke
-  run. The pre-existing dirty fix to `VerilogChecker::runEBMC()` is required for
-  `checkStateReachability` to invoke EBMC with the intended `-D FORMAL` flag.
-  Before launching the full matrix, either commit that checker/container-runner
-  fix explicitly or rerun verification from an otherwise clean tree after the
-  equivalent image fix has been applied.
+- The scope expanded beyond the overlay because reproducible verification of
+  the fixed-negative guarantee requires `checkStateReachability()` to invoke
+  EBMC correctly. Commit `0c846d1` formally includes that dependency fix for
+  both the default source and the prebuilt artifact-container path.
 - Larger benchmarks may spend longer in the up-to-100-attempt reachability
   sampling loop than the previous 4-retry helper. This is expected, but watch
   the first large fixed-mode benchmark run for runtime impact.
