@@ -174,6 +174,16 @@ if [ -d "${MB_CACHE_DIR}/${BENCHMARK}" ]; then
     "$ENGINE" cp "${MB_CACHE_DIR}/${BENCHMARK}" "${CONTAINER_NAME}:/tmp/"
 fi
 
+# The prebuilt image's VerilogChecker::runEBMC() (no-arg overload, used only by
+# checkStateReachability) is missing a space before "-D FORMAL", so every
+# reachability check invokes ebmc on a nonexistent file and reports the state
+# "reachable". Patch it in both arms; run.py recompiles smart.out itself.
+"$ENGINE" exec "$CONTAINER_NAME" bash -lc '
+    cd /workspace/smartVerilog/smart &&
+    sed -i "s|command += \"-D FORMAL \";|command += \" -D FORMAL \";|" src/helper/VerilogChecker.cpp &&
+    ! grep -q "command += \"-D FORMAL \";" src/helper/VerilogChecker.cpp
+'
+
 if [ "$MODE" = "fixed" ]; then
     "$ENGINE" cp \
         "${ARTIFACT_DIR}/fmsd_negative_ablation/smart_fixed_negative.cpp" \
