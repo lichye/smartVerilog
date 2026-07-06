@@ -360,7 +360,11 @@ python3 AnalyzeNegativeAblation.py
 ```
 
 The fixed mode uses `fmsd_negative_ablation/smart_fixed_negative.cpp` as an
-overlay replacement for `smart/src/smart.cpp` inside the container. Results are
-written to `RawDataNegative/` and summarized in `Table/negative_ablation.*`.
+overlay replacement for `smart/src/smart.cpp` inside the container. The fixed
+arm guarantees its global negative state is unreachable: it samples full-design
+states until the model checker confirms unreachability (up to 100 attempts) and
+otherwise fails the run with `ERROR: failed to find unreachable fixed negative
+state` in `log.txt`. Results are written to `RawDataNegative/` and summarized
+in `Table/negative_ablation.*`.
 This script is for the FMSD response experiment and is separate from the
 MAPminer artifact tables.

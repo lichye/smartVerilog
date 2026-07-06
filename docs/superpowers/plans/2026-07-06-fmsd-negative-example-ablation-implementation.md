@@ -1215,3 +1215,17 @@ Expected: No paper files are edited until the user confirms the target.
 - [ ] The analyzer treats missing/unparsed rows explicitly.
 - [ ] Experiment-running tasks are clearly marked as requiring explicit authorization.
 - [ ] Generated data directories are not committed unless the user explicitly asks.
+
+---
+
+## Correction (2026-07-06): fixed negative must be unreachable
+
+The warning-only reachability re-check this plan specified for the fixed arm
+(Task 1) was superseded by
+`docs/superpowers/specs/2026-07-06-fmsd-fixed-negative-unreachable-guarantee-spec.md`.
+The overlay now uses `createGuaranteedUnreachableState(&fullStateMaker, 100)`,
+which retries sampling until `checkStateReachability` returns false and
+otherwise writes `ERROR: failed to find unreachable fixed negative state` to
+`log.txt` and exits with code 2. There is no path that continues with a
+reachable fixed negative state. See
+`docs/superpowers/plans/2026-07-06-fmsd-fixed-negative-unreachable-guarantee.md`.
