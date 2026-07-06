@@ -19,8 +19,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # cleaned up (run_negative.sh removes its container via an EXIT trap when it
 # receives SIGTERM).  Ignore INT/TERM in the driver first so the group-wide
 # TERM from `kill -TERM 0` neither kills the driver nor re-enters this
-# handler, letting `wait` block until the children finish their cleanup.
-trap 'trap "" INT TERM; kill -TERM 0 2>/dev/null; wait' INT TERM
+# handler, letting `wait` block until the children finish their cleanup;
+# then exit explicitly (the interrupted `wait -n` in run_many is otherwise
+# treated as an ordinary child failure and the matrix would keep going).
+trap 'trap "" INT TERM; kill -TERM 0 2>/dev/null; wait; exit 130' INT TERM
 
 usage() {
     cat <<'EOF'
