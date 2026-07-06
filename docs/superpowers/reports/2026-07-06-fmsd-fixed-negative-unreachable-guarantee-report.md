@@ -108,11 +108,45 @@ $ ls RawDataNegative/smart_fixedneg_c17/result_c17.txt
 RawDataNegative/smart_fixedneg_c17/result_c17.txt
 ```
 
+Clean committed-snapshot reproducibility check:
+
+```text
+$ git archive HEAD | tar -x -C /tmp/smartVerilog-head-clean
+$ cd /tmp/smartVerilog-head-clean/artifact
+$ ENGINE=podman ./run_negative.sh fixed c17
+Finish running Smart Block, found 0 new assertions
+Traceback (most recent call last):
+  File "/workspace/smartVerilog/smart/checker.py", line 203, in <module>
+    f.write("The Verified correctness(VC) rate is: "+str(verified_cnt/total_cnt*100)+"\n")
+ZeroDivisionError: division by zero
+warning: result directory not copied for smart_fixedneg_c17
+error: container run failed for smart_fixedneg_c17
+clean-smoke-exit=1
+
+$ cat /tmp/smartVerilog-head-clean/artifact/RawDataNegative/smart_fixedneg_c17/negative_metadata.txt
+mode=fixed
+benchmark=c17
+config=smart_fixedneg
+status=1
+```
+
+Root cause found after final review: the passing smoke run above used
+pre-existing dirty workspace changes in `artifact/run_negative.sh` and
+`smart/src/helper/VerilogChecker.cpp`. The dirty checker fix changes the no-arg
+`VerilogChecker::runEBMC()` command from `ebmc <formalFilePath>-D FORMAL` to
+`ebmc <formalFilePath> -D FORMAL`. That no-arg overload is used by
+`checkStateReachability`, so the committed overlay-only snapshot does not
+reproduce the successful c17 smoke run without also applying that checker fix
+inside the artifact container.
+
 ## Smoke experiments
 
-Yes. `ENGINE=podman ./run_negative.sh fixed c17` completed with
+Partially. `ENGINE=podman ./run_negative.sh fixed c17` completed with
 `smoke-exit=0`, exported metadata with `status=0`, and produced
-`RawDataNegative/smart_fixedneg_c17/result_c17.txt`.
+`RawDataNegative/smart_fixedneg_c17/result_c17.txt` in the original working
+tree. A clean committed-snapshot rerun failed with `clean-smoke-exit=1`,
+`status=1`, zero generated assertions, and no copied result directory because
+the reachability checker command fix was not part of the committed plan scope.
 
 No fresh smoke run was run. Fresh mode does not use the overlay path:
 `run_negative.sh fresh <benchmark>` uses the container's unmodified
@@ -126,6 +160,12 @@ confirm the overlay's fresh-mode branch still calls `createNegativeState()`.
 - `artifact/RawDataNegative/smart_fixedneg_c17/` now contains the smoke output.
   Clear any existing fixed/fresh output directory before rerunning the same
   benchmark or launching scripts that refuse to overwrite outputs.
+- The committed overlay-only snapshot does not reproduce the passing c17 smoke
+  run. The pre-existing dirty fix to `VerilogChecker::runEBMC()` is required for
+  `checkStateReachability` to invoke EBMC with the intended `-D FORMAL` flag.
+  Before launching the full matrix, either commit that checker/container-runner
+  fix explicitly or rerun verification from an otherwise clean tree after the
+  equivalent image fix has been applied.
 - Larger benchmarks may spend longer in the up-to-100-attempt reachability
   sampling loop than the previous 4-retry helper. This is expected, but watch
   the first large fixed-mode benchmark run for runtime impact.
