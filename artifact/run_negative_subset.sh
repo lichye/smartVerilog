@@ -15,6 +15,12 @@ BENCHMARKS=(
 PARALLEL="${PARALLEL:-1}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Forward Ctrl-C / TERM to all in-flight children so their containers are
+# cleaned up (run_negative.sh removes its container via an EXIT trap when it
+# receives SIGTERM).  Reset the traps first so the group-wide TERM does not
+# re-enter this handler.
+trap 'trap - INT TERM; kill -TERM 0 2>/dev/null; wait' INT TERM
+
 usage() {
     cat <<'EOF'
 Usage:
@@ -26,6 +32,9 @@ FMSD negative-example ablation subset:
 Modes:
   fresh  current SMART behavior
   fixed  one fixed full-design negative projected to every variable subset
+
+Each experiment may use up to 16 CPU cores, 32 GB memory, and 30 GB disk.
+With -j 1 (default) you need at least 16 cores; -j 2 needs 32 cores, etc.
 
 Environment:
   ENGINE=docker|podman
@@ -50,7 +59,14 @@ run_many() {
             fi
         done
     done
-    wait
+    # Drain remaining children one by one so a failure in any of them is
+    # reported (a bare `wait` would discard their exit statuses).
+    local fail=0
+    local pid
+    for pid in $(jobs -p); do
+        wait "$pid" || fail=1
+    done
+    return "$fail"
 }
 
 while [ "$#" -gt 0 ]; do
@@ -70,6 +86,11 @@ while [ "$#" -gt 0 ]; do
             ;;
     esac
 done
+
+if ! [[ "$PARALLEL" =~ ^[1-9][0-9]*$ ]]; then
+    echo "error: -j must be a positive integer (got: ${PARALLEL})" >&2
+    exit 1
+fi
 
 echo "Running FMSD negative-example ablation subset (44 experiments) with parallelism ${PARALLEL}."
 run_many
