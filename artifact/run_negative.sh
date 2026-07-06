@@ -206,10 +206,21 @@ RUN_STATUS=$?
 set -e
 
 mkdir -p "${RAW_DATA_DIR}/${RESULT_NAME}"
-if "$ENGINE" cp "${CONTAINER_NAME}:/workspace/smartVerilog/Results/${CONFIG}_${BENCHMARK}/." "${RAW_DATA_DIR}/${RESULT_NAME}/" >/dev/null 2>&1; then
+COPY_OK=1
+if "$ENGINE" cp "${CONTAINER_NAME}:/workspace/smartVerilog/Results/${CONFIG}_${BENCHMARK}/." "${RAW_DATA_DIR}/${RESULT_NAME}/" >/dev/null; then
     :
 else
+    COPY_OK=0
     echo "warning: result directory not copied for ${RESULT_NAME}" >&2
+fi
+
+MISSING_RESULT=0
+if [ "$RUN_STATUS" -eq 0 ]; then
+    if [ "$COPY_OK" -ne 1 ] || [ ! -f "${RAW_DATA_DIR}/${RESULT_NAME}/result_${BENCHMARK}.txt" ]; then
+        MISSING_RESULT=1
+        RUN_STATUS=90
+        echo "error: run completed but no result directory/file was found for ${RESULT_NAME}." >&2
+    fi
 fi
 
 {
@@ -217,6 +228,9 @@ fi
     echo "benchmark=${BENCHMARK}"
     echo "config=${CONFIG}"
     echo "status=${RUN_STATUS}"
+    if [ "$MISSING_RESULT" -eq 1 ]; then
+        echo "error=missing_result"
+    fi
 } > "${RAW_DATA_DIR}/${RESULT_NAME}/negative_metadata.txt"
 
 if [ "$RUN_STATUS" -ne 0 ]; then
