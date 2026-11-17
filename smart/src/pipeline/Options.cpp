@@ -184,6 +184,8 @@ std::vector<OptionSpec> buildTable() {
         // 14.6 points of mutation detection for 15x the wall clock. Detection
         // is the metric the tool exists to move, so it wins the default;
         // `--no-blockified` is there when the budget matters more.
+        // The one-shot row above measured the old sampler; the replacement
+        // sampler's controlled old/new measurement is recorded below.
         //
         // The random strategy is NOT the default despite a nominally equal MD
         // mean (82.14% vs 82.06% on the 20 designs where it finished): its
@@ -196,11 +198,20 @@ std::vector<OptionSpec> buildTable() {
          "MSA block strategy (implies --blockified)"},
         {"random", "random", 0, T::Bool, false, "Blockified_settings.Random", "",
          "random block strategy (implies --blockified)"},
+        // These factors apply only to blockified rounds after the initial
+        // batch (which still uses literal 1.6/0.5 and the hardware-core floor).
+        // --no-blockified uses FMSD's fixed log-fit 2.0 and m = 2V/V, with
+        // no core or worker-count floor; see writeInitialBlocks().
+        // 22 designs, fixed mutants 482b97d, seed 42, jobs 16, block timeout
+        // 60s (2026-11-17): old -> new mean MD 66.71% -> 65.89%, runtime
+        // 15.25s -> 20.00s, assertions 191.50 -> 188.82, subsets
+        // 511.27 -> 421.55. This restores the specified sampling policy;
+        // it is not evidence to change the shipped blockified defaults.
         {"k_size", "k-size", 0, T::Double, 1.6, "Blockified_settings.k_size", "F",
-         "k = round(2.7 + k_size*log10(V))"},
+         "blockified later rounds: k = round(2.7 + k_size*log10(V))"},
         {"block_size", "block-size", 0, T::Double, 0.5,
          "Blockified_settings.Block_size", "F",
-         "n = max(block_size*V^0.9, jobs)"},
+         "blockified later rounds: m = max(floor(block_size*V^0.9), hardware cores)"},
         {"threshold", "", 0, T::Int, 0LL, "Blockified_settings.Threadhold", "N",
          "stop when a round finds <= this many assertions"},
         {"max_iterations", "", 0, T::Int, 100LL,
