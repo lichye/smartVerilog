@@ -5,7 +5,6 @@
 #include <filesystem>
 #include <fstream>
 #include <set>
-#include <thread>
 #include <stdexcept>
 
 #include "Module.h"
@@ -24,15 +23,15 @@ int subsetSize(std::size_t variableCount, double kSize) {
     return std::min<int>(rounded, static_cast<int>(variableCount));
 }
 
-int hardwareCores() {
-    const unsigned cores = std::thread::hardware_concurrency();
-    return cores == 0 ? 1 : static_cast<int>(cores);
-}
-
-int subsetCount(std::size_t variableCount, double blockSize, int cores) {
+int subsetCount(std::size_t variableCount, double blockSize) {
+    // Coverage is an explicit sampling budget, separate from worker count.
+    // CLI checks on c17 (11 candidates, initial factor 0.5): hardware queries
+    // of 1/128 used to yield 4/128 subsets; now both yield 4, at jobs 1 or 16
+    // and LTL latencies 0..2. This checks independence, not MD effectiveness.
+    if (variableCount == 0) return 0;
     const double n =
         blockSize * std::pow(static_cast<double>(variableCount), 0.9);
-    return std::max(static_cast<int>(n), std::max(cores, 1));
+    return std::max(1, static_cast<int>(std::floor(n)));
 }
 
 CandidateSet candidateVariables(const std::string& top,
@@ -79,16 +78,17 @@ int writeBlocks(const std::vector<std::string>& variables, int count, int k,
 
 InitialBlockPlan writeInitialBlocks(const std::vector<std::string>& variables,
                                     const std::string& variablesDir,
-                                    bool blockified, int cores,
+                                    bool blockified,
                                     std::mt19937_64& rng) {
     InitialBlockPlan plan;
     const std::size_t V = variables.size();
 
+    // A kept workdir may hold more subsets from a previous run, including
+    // the old hardware-sized batch. Each mode starts with only this draw.
+    fs::remove_all(variablesDir);
+    fs::create_directories(variablesDir);
+
     if (!blockified) {
-        // A reused --keep-work directory may still hold a legacy thread_*
-        // batch or more Init_* files than this run needs. U is this draw only.
-        fs::remove_all(variablesDir);
-        fs::create_directories(variablesDir);
         // FMSD Section 5.2: m = 2V below 400 variables, V otherwise;
         // k = round(2.7 + 2*log10(V)), clamped to [1, V-1]. Each shuffle
         // independently samples a subset without replacement. Overlap
@@ -112,12 +112,11 @@ InitialBlockPlan writeInitialBlocks(const std::vector<std::string>& variables,
     }
 
     if (V == 0) return plan;
-    // Blockified mode is unchanged. preAnalyzer.py uses
-    // literal 1.6/0.5 here rather than the configured k_size/Block_size —
+    // Keep the initial literal 1.6/0.5 rather than configured k_size/Block_size;
     // those only take effect from the second round on (GenerateNewBlocks).
     plan.k = subsetSize(V, 1.6);
     plan.threadBlocks =
-        writeBlocks(variables, subsetCount(V, 0.5, cores), plan.k, variablesDir,
+        writeBlocks(variables, subsetCount(V, 0.5), plan.k, variablesDir,
                     "thread_", rng);
     return plan;
 }

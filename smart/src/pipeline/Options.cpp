@@ -186,6 +186,8 @@ std::vector<OptionSpec> buildTable() {
         // `--no-blockified` is there when the budget matters more.
         // The one-shot row above measured the old sampler; the replacement
         // sampler's controlled old/new measurement is recorded below.
+        // The blockified row also predates removal of its hardware-core floor.
+        // The current core-independent budget has not had an MD-rate A/B.
         //
         // The random strategy is NOT the default despite a nominally equal MD
         // mean (82.14% vs 82.06% on the 20 designs where it finished): its
@@ -199,7 +201,11 @@ std::vector<OptionSpec> buildTable() {
         {"random", "random", 0, T::Bool, false, "Blockified_settings.Random", "",
          "random block strategy (implies --blockified)"},
         // These factors apply only to blockified rounds after the initial
-        // batch (which still uses literal 1.6/0.5 and the hardware-core floor).
+        // batch (which still uses literal 1.6/0.5). Both initial and later
+        // blockified counts depend on pool size alone, with a minimum of one
+        // for nonempty pools. --jobs only controls worker scheduling.
+        // CLI validation: c17's 11 candidates now produce 4 initial subsets
+        // at hardware counts 1 and 128 and jobs 1 and 16 (formerly 4/128).
         // --no-blockified uses FMSD's fixed log-fit 2.0 and m = 2V/V, with
         // no core or worker-count floor; see writeInitialBlocks().
         // 22 designs, fixed mutants 482b97d, seed 42, jobs 16, block timeout
@@ -211,7 +217,7 @@ std::vector<OptionSpec> buildTable() {
          "blockified later rounds: k = round(2.7 + k_size*log10(V))"},
         {"block_size", "block-size", 0, T::Double, 0.5,
          "Blockified_settings.Block_size", "F",
-         "blockified later rounds: m = max(floor(block_size*V^0.9), hardware cores)"},
+         "blockified later rounds: m = max(1, floor(block_size*V^0.9)); 0 for an empty pool"},
         {"threshold", "", 0, T::Int, 0LL, "Blockified_settings.Threadhold", "N",
          "stop when a round finds <= this many assertions"},
         {"max_iterations", "", 0, T::Int, 100LL,

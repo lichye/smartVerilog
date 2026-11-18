@@ -1,8 +1,8 @@
 // Blocks: candidate-variable bookkeeping and block generation.
 //
 // A "block" is one SyGuS problem over a subset of the design's variables.
-// Non-blockified sampling follows FMSD Section 5.2. Blockified sampling keeps
-// preAnalyzer.py's initial subsets and smart.py's GenerateNewBlocks() formulas.
+// Non-blockified sampling follows FMSD Section 5.2. Blockified counts depend
+// only on the candidate pool and block-size factor, independently of scheduling.
 
 #ifndef SMART_PIPELINE_BLOCKS_H
 #define SMART_PIPELINE_BLOCKS_H
@@ -19,12 +19,9 @@ namespace pipeline {
 // Non-blockified sampling additionally clamps the upper bound to V-1.
 int subsetSize(std::size_t variableCount, double kSize);
 
-// m = max(floor(block_size * V^0.9), cores, 1) — blockified subsets only.
-//
-// The legacy hardware-core floor remains in the shipped blockified default.
-// Removing it changes coverage and requires a separate 22-design measurement.
-int subsetCount(std::size_t variableCount, double blockSize, int cores);
-int hardwareCores();
+// m = max(1, floor(block_size * V^0.9)) for a nonempty blockified pool;
+// zero for an empty pool. Hardware cores and --jobs never affect this count.
+int subsetCount(std::size_t variableCount, double blockSize);
 
 // Candidate variables for `top`: every signal the VCD traces carry for that
 // module's scope.
@@ -57,11 +54,11 @@ int writeBlocks(const std::vector<std::string>& variables, int count, int k,
                 const std::string& variablesDir, const std::string& prefix,
                 std::mt19937_64& rng, int startIndex = 0);
 
+// Replaces variablesDir in either mode, so kept files cannot add subsets.
 // Non-blockified: only Init_* subsets, m = 2V for V < 400, V otherwise,
 // k = clamp(round(2.7 + 2*log10(V)), 1, V-1). V < 2 has no admissible subset.
-// Replaces the contents of variablesDir so a kept workdir cannot add subsets.
 // Neither cores nor configured blockified sizing factors affect this mode.
-// Blockified: only the legacy thread_* subsets, including the core-count floor.
+// Blockified: only thread_* subsets, using literal factors 1.6/0.5 initially.
 struct InitialBlockPlan {
     int threadBlocks = 0;
     int initBlocks = 0;
@@ -71,7 +68,7 @@ struct InitialBlockPlan {
 
 InitialBlockPlan writeInitialBlocks(const std::vector<std::string>& variables,
                                     const std::string& variablesDir,
-                                    bool blockified, int cores,
+                                    bool blockified,
                                     std::mt19937_64& rng);
 
 }  // namespace pipeline

@@ -196,6 +196,10 @@ add_executable(test_blocks
     ${SMART_SRC}/pipeline/test_blocks.cpp
     ${SMART_SRC}/pipeline/Blocks.cpp)
 target_link_libraries(test_blocks PRIVATE smart_core)
+# GNU linker's test-only wrapper lets the suite vary the hardware query used
+# by Options::defaultJobs without changing production worker scheduling.
+target_link_options(test_blocks PRIVATE
+    "-Wl,--wrap=_ZNSt6thread20hardware_concurrencyEv")
 
 add_executable(test_smt_parser ${SMART_SRC}/parser/test_smt_parser.cpp)
 target_link_libraries(test_smt_parser PRIVATE smart_core)
