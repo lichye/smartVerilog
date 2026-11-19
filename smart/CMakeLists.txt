@@ -253,3 +253,10 @@ if(Python3_Interpreter_FOUND)
              COMMAND ${Python3_EXECUTABLE} -B
                      ${CMAKE_SOURCE_DIR}/tools/experiments/test_bv_ab.py)
 endif()
+
+# Optional integration regression, built by Crisp's test-smart target.
+add_executable(test_smart_ebmc EXCLUDE_FROM_ALL
+    ${CMAKE_SOURCE_DIR}/../../../tests/smart/check-ebmc.cpp)
+target_link_libraries(test_smart_ebmc PRIVATE smart_core smart_emit)
+set_target_properties(test_smart_ebmc PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
