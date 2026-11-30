@@ -77,7 +77,7 @@ def runner():
     runner.build(
         verilog_sources=sources,
         hdl_toplevel="i2c_single_reg",
-        build_args=build_args,   # 统一用 build_args
+        build_args=build_args,   # Use build_args consistently
     )
 
     runner.test(hdl_toplevel="i2c_single_reg", test_module="sim")

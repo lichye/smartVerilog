@@ -56,7 +56,7 @@ def trajectory(cfg, design):
     return (len(rounds), rounds[-1].get("total")) if rounds else None
 
 bad, checked = [], 0
-print(f"{'design':<10}{'msa':>7}{'mini':>7}{'削减':>8}{'msa MD':>9}{'mini MD':>9}{'ΔMD':>8}  轨迹")
+print(f"{'design':<10}{'msa':>7}{'mini':>7}{'removed':>8}{'msa MD':>9}{'mini MD':>9}{'ΔMD':>8}  trace")
 for design, v in sorted(rows.items()):
     a, b = v.get("block_msa"), v.get("block_msa_mini")
     if not (a and b):
@@ -64,14 +64,14 @@ for design, v in sorted(rows.items()):
     checked += 1
     d = b[2] - a[2]
     ta, tb = trajectory("block_msa", design), trajectory("block_msa_mini", design)
-    same = "同" if ta and tb and ta == tb else f"差异 {ta} vs {tb}"
-    flag = "  <== 查" if abs(d) > 1e-9 else ""
+    same = "same" if ta and tb and ta == tb else f"difference {ta} vs {tb}"
+    flag = "  <== check" if abs(d) > 1e-9 else ""
     print(f"{design:<10}{a[0]:>7}{b[0]:>7}{100*(a[0]-b[0])/max(a[0],1):>7.1f}%"
           f"{a[2]:>8.1f}%{b[2]:>8.1f}%{d:>+8.2f}  {same}{flag}")
-    if abs(d) > 1e-9 or same != "同":
+    if abs(d) > 1e-9 or same != "same":
         bad.append((design, d, same))
 
-print(f"\n核对 {checked} 个设计;{len(bad)} 个异常")
+print(f"\nChecked {checked} designs. {len(bad)} anomalies.")
 for design, d, same in bad:
-    print(f"  {design}: ΔMD={d:+.2f}  轨迹{same}")
+    print(f"  {design}: ΔMD={d:+.2f}  trace {same}")
 sys.exit(1 if bad else 0)
