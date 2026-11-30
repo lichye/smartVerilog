@@ -24,7 +24,7 @@ if not both:
     print("no design has both policies yet"); sys.exit(0)
 
 print(f"{'design':<9}{'rand MD':>9}{'fuzz MD':>9}{'ΔMD':>8}   "
-      f"{'rand A':>7}{'fuzz A':>7}   {'rand s':>7}{'fuzz s':>7}   {'状态 r/f':>10}")
+      f"{'rand A':>7}{'fuzz A':>7}   {'rand s':>7}{'fuzz s':>7}   {'states r/f':>10}")
 dmd, dt = [], []
 for d in sorted(both):
     r, f = rows[d]['random'], rows[d]['fuzz']
@@ -35,10 +35,10 @@ for d in sorted(both):
           f"{f['rand_states']:>4}/{f['states']:<5}{mark}")
 
 print(f"\nn={len(both)}")
-print(f"  MD  均值 {statistics.mean(dmd):+.2f}pp  中位 {statistics.median(dmd):+.2f}pp"
-      f"  更好 {sum(1 for x in dmd if x > 0.05)}  更差 {sum(1 for x in dmd if x < -0.05)}"
-      f"  持平 {sum(1 for x in dmd if abs(x) <= 0.05)}")
-print(f"  时间 合计 {sum(rows[d]['random']['secs'] for d in both)}s -> "
+print(f"  MD  mean {statistics.mean(dmd):+.2f}pp  median {statistics.median(dmd):+.2f}pp"
+      f"  better {sum(1 for x in dmd if x > 0.05)}  worse {sum(1 for x in dmd if x < -0.05)}"
+      f"  unchanged {sum(1 for x in dmd if abs(x) <= 0.05)}")
+print(f"  Total time {sum(rows[d]['random']['secs'] for d in both)}s -> "
       f"{sum(rows[d]['fuzz']['secs'] for d in both)}s")
 
 # Does the benefit follow how far random was from the ceiling?
@@ -49,4 +49,4 @@ if len(gap) > 2:
     mx, my = statistics.mean(xs), statistics.mean(ys)
     num = sum((x-mx)*(y-my) for x, y in gap)
     den = (sum((x-mx)**2 for x in xs) * sum((y-my)**2 for y in ys)) ** 0.5
-    print(f"  额外状态数 vs ΔMD 的相关系数: {num/den:+.2f}" if den else "")
+    print(f"  Correlation between extra states and ΔMD: {num/den:+.2f}" if den else "")

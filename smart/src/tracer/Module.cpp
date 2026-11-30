@@ -67,7 +67,7 @@ Constrains Module::getConstrain(std::string tracePath,std::vector<Signal>* signa
             return constraints;
         }
     }
-    }catch (const std::exception& e) { // 捕获标准异常
+    }catch (const std::exception& e) { // Catch standard exceptions
         printDebug(std::string("Standard exception caught: ") + e.what(), 1);
         print("Trace not found");
     }
