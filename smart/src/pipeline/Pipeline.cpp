@@ -518,10 +518,9 @@ ExitCode Pipeline::run(RunSummary& summary) {
 
     const int jobs = static_cast<int>(options_.getInt("jobs"));
     std::mt19937_64 rng(static_cast<unsigned long long>(options_.getInt("seed")));
-    const int cores = hardwareCores();
+    const bool blockified = options_.getBool("blockified");
     const auto plan = writeInitialBlocks(variables, work.variablesDir(),
-                                         options_.getBool("blockified"),
-                                         options_.getDouble("block_size"), cores, rng);
+                                         blockified, rng);
     say("[" + timestamp() + "] " + std::to_string(variables.size()) +
         " candidate variables" +
         (hierarchicalVariables == 0
@@ -570,14 +569,13 @@ ExitCode Pipeline::run(RunSummary& summary) {
     if (latency > 0) {
         say("[" + timestamp() + "] LTL latency " + std::to_string(latency) +
             "/" + std::to_string(ltlDepth));
-        // Each latency starts from the full initial block set, as the legacy
-        // flow did by re-running its pre-analysis per latency.
+        // Each latency draws the same number and size of initial subsets,
+        // continuing the seeded RNG stream independently of worker count.
         std::error_code error;
         fs::remove_all(work.variablesDir(), error);
         fs::create_directories(work.variablesDir());
         writeInitialBlocks(variables, work.variablesDir(),
-                           options_.getBool("blockified"),
-                           options_.getDouble("block_size"), cores, rng);
+                           blockified, rng);
     }
 
     std::size_t lastMsaSize = std::numeric_limits<std::size_t>::max();
@@ -778,10 +776,12 @@ ExitCode Pipeline::run(RunSummary& summary) {
         fs::remove_all(work.variablesDir(), error);
         fs::create_directories(work.variablesDir());
 
+        // An empty MSA result falls back to the full pool. subsetCount itself
+        // returns zero for an empty pool; scheduling never supplies a floor.
         const auto& pool = msaPool.empty() ? variables : msaPool;
         const int k = subsetSize(pool.size(), options_.getDouble("k_size"));
         const int count = subsetCount(pool.size(),
-                                      options_.getDouble("block_size"), cores);
+                                      options_.getDouble("block_size"));
 
         if (!msaPool.empty() && useRandom) {
             // Both strategies asked for: half the blocks from the MSA pool,
