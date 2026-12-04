@@ -52,6 +52,28 @@ and CMake ≥ 3.16 (`python3 -m pip install --user cmake` is enough).
 ./build/smart --check-env
 ```
 
+### Use prebuilt Crisp dependencies
+
+The default build keeps MALT's bundled EBMC frontend and cvc5 build. To use
+Crisp's prebuilt EBMC and pinned cvc5 1.4.2 package, run `make ebmc` and
+`make smart-deps` in the Crisp checkout, then configure MALT in a separate
+build directory. Set `crisp` to the absolute path of that checkout.
+
+```bash
+cmake -S . -B build-crisp \
+    -DSMART_EXTERNAL_HWCBMC=ON \
+    -DSMART_HWCBMC_DIR="$crisp/src/components/hw-cbmc" \
+    -DSMART_DEPS_ROOT="$crisp/src/components/smartVerilog/.deps" \
+    -DCVC5_ROOT="$crisp/src/components/cvc5/packages/1.4.2"
+cmake --build build-crisp
+ctest --test-dir build-crisp --output-on-failure
+```
+
+The standalone build defaults to `--ebmc-checker legacy` (text results), and
+the external build defaults to `--ebmc-checker named` (XML results). Either
+mode can select the other checker for comparison. Both check the named
+candidate and refine only from the selected instance's counterexample.
+
 ### 2.1 Benchmarks and repository layout
 
 `Benchmark/` is the small versioned corpus used by tests and examples. It

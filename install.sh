@@ -19,12 +19,27 @@ OSS_CAD_SUITE_DATE="${OSS_CAD_SUITE_DATE:-2023-05-20}"
 HWCBMC_REPO="https://github.com/diffblue/hw-cbmc.git"
 HWCBMC_REV="9b402aa7cfb1157b0399f9e684bdfc1b505ed50d"
 NLOHMANN_JSON_VERSION="3.11.3"
-DEPS_DIR="$here/.deps"
-HWCBMC_DIR="$DEPS_DIR/hw-cbmc"
-jobs="$(nproc)"
-
-check_only=0
-[ "${1:-}" = "--check" ] && check_only=1
+export SMART_DEPS_ROOT="${SMART_DEPS_ROOT:-$here/.deps}"
+export SMART_EXTERNAL_HWCBMC="${SMART_EXTERNAL_HWCBMC:-OFF}"
+case "$SMART_EXTERNAL_HWCBMC" in
+    ON|OFF) ;;
+    *) echo "SMART_EXTERNAL_HWCBMC must be ON or OFF." >&2; exit 2 ;;
+esac
+jobs="${JOBS:-$(nproc)}"
+if [[ "$SMART_EXTERNAL_HWCBMC" == ON ]]; then
+    HWCBMC_DIR="${SMART_HWCBMC_DIR:?Set SMART_HWCBMC_DIR to the prebuilt Crisp hw-cbmc checkout}"
+    cvc5_default="$SMART_DEPS_ROOT/cvc5-1.4.2"
+else
+    HWCBMC_DIR="$SMART_DEPS_ROOT/hw-cbmc"
+    cvc5_default="$here/otherTools/cvc5"
+fi
+cvc5_dir="${CVC5_ROOT:-$cvc5_default}"
+suite_bin="${OSS_CAD_BIN:-$here/otherTools/oss-cad-suite/bin}"
+mode="${1:-}"
+case "$mode" in
+    ''|--check|--build-deps|--deps-only) ;;
+    *) echo "Usage: $0 [--check|--build-deps|--deps-only]" >&2; exit 2 ;;
+esac
 
 missing=0
 need() {
@@ -59,50 +74,29 @@ if command -v python3 >/dev/null 2>&1; then
     fi
 fi
 
-if [ "$missing" = 1 ] && [ "$check_only" = 0 ]; then
+if [ "$missing" = 1 ] && [[ "$mode" != --check ]]; then
     echo
     echo "Install the missing tools above first; everything else is local."
     exit 2
 fi
 
-if [ "$check_only" = 1 ]; then
-    for d in .deps/hw-cbmc/src/ebmc/ebmc \
-             otherTools/oss-cad-suite/bin/verilator; do
-        [ -x "$d" ] && echo "[ok]      $d" || { echo "[MISSING] $d"; missing=1; }
-    done
-    d=otherTools/cvc5/include/cvc5/cvc5.h
-    [ -e "$d" ] && echo "[ok]      $d" || { echo "[MISSING] $d"; missing=1; }
-    d=.deps/include/nlohmann/json.hpp
-    [ -e "$d" ] && echo "[ok]      $d" || { echo "[MISSING] $d"; missing=1; }
-    for d in otherTools/oss-cad-suite/bin/iverilog \
-             otherTools/oss-cad-suite/bin/vvp; do
-        if [ -x "$d" ]; then
-            echo "[ok]      $d (optional Icarus backend)"
+if [[ "$mode" == --check ]]; then
+    for file in "$HWCBMC_DIR/src/ebmc/ebmc" "$suite_bin/verilator" \
+                "$cvc5_dir/bin/cvc5" "$cvc5_dir/include/cvc5/cvc5.h" \
+                "$SMART_DEPS_ROOT/include/nlohmann/json.hpp"; do
+        if [[ -f "$file" ]]; then
+            echo "[ok]      $file"
         else
-            echo "[optional] $d — only needed for --simulator iverilog"
+            echo "[MISSING] $file"
+            missing=1
         fi
     done
-    exit $missing
+    exit "$missing"
 fi
-
-echo
-echo "== hw-cbmc (EBMC + Verilog frontend) =="
-mkdir -p "$DEPS_DIR"
-if [ ! -e "$HWCBMC_DIR/.git" ]; then
-    git init "$HWCBMC_DIR"
-    git -C "$HWCBMC_DIR" remote add origin "$HWCBMC_REPO"
-fi
-if ! git -C "$HWCBMC_DIR" cat-file -e "${HWCBMC_REV}^{commit}" 2>/dev/null; then
-    git -C "$HWCBMC_DIR" fetch --depth 1 origin "$HWCBMC_REV"
-fi
-git -C "$HWCBMC_DIR" checkout --detach "$HWCBMC_REV"
-git -C "$HWCBMC_DIR" submodule sync --recursive
-git -C "$HWCBMC_DIR" submodule update --init --recursive --depth 1
-./tools/build-hw-cbmc.sh "$jobs"
 
 echo
 echo "== header dependencies =="
-json_header="$DEPS_DIR/include/nlohmann/json.hpp"
+json_header="$SMART_DEPS_ROOT/include/nlohmann/json.hpp"
 if [ ! -e "$json_header" ]; then
     mkdir -p "$(dirname "$json_header")"
     curl --fail --location \
@@ -113,9 +107,41 @@ else
 fi
 
 echo
+echo "== libcvc5 (SyGuS + MSA/MUS) =="
+if [[ "$SMART_EXTERNAL_HWCBMC" == OFF && "$cvc5_dir" == "$cvc5_default" ]]; then
+    ./tools/build-cvc5.sh "$jobs"
+elif [[ ! -x "$cvc5_dir/bin/cvc5" || ! -f "$cvc5_dir/include/cvc5/cvc5.h" ]]; then
+    echo "Missing cvc5 under $cvc5_dir. Build the pinned package or set CVC5_ROOT." >&2
+    exit 2
+fi
+[[ "$mode" != --build-deps ]] || exit 0
+
+if [[ "$SMART_EXTERNAL_HWCBMC" == ON ]]; then
+    if [[ ! -x "$HWCBMC_DIR/src/ebmc/ebmc" ]]; then
+        echo "Build the external EBMC checkout before installing MALT." >&2
+        exit 2
+    fi
+else
+    echo
+    echo "== hw-cbmc (EBMC + Verilog frontend) =="
+    mkdir -p "$SMART_DEPS_ROOT"
+    if [ ! -e "$HWCBMC_DIR/.git" ]; then
+        git init "$HWCBMC_DIR"
+        git -C "$HWCBMC_DIR" remote add origin "$HWCBMC_REPO"
+    fi
+    if ! git -C "$HWCBMC_DIR" cat-file -e "${HWCBMC_REV}^{commit}" 2>/dev/null; then
+        git -C "$HWCBMC_DIR" fetch --depth 1 origin "$HWCBMC_REV"
+    fi
+    git -C "$HWCBMC_DIR" checkout --detach "$HWCBMC_REV"
+    git -C "$HWCBMC_DIR" submodule sync --recursive
+    git -C "$HWCBMC_DIR" submodule update --init --recursive --depth 1
+    ./tools/build-hw-cbmc.sh "$jobs"
+fi
+
+echo
 echo "== simulators (Verilator default, Icarus optional) =="
 mkdir -p otherTools
-if [ ! -x otherTools/oss-cad-suite/bin/verilator ]; then
+if [[ -z "${OSS_CAD_BIN:-}" && ! -x "$suite_bin/verilator" ]]; then
     stamp="$(printf '%s' "$OSS_CAD_SUITE_DATE" | tr -d '-')"
     tarball="oss-cad-suite-linux-x64-${stamp}.tgz"
     (cd otherTools && \
@@ -126,19 +152,21 @@ else
     echo "already present"
 fi
 
-echo
-echo "== libcvc5 (SyGuS + MSA/MUS) =="
-./tools/build-cvc5.sh "$jobs"
+if [[ ! -x "$suite_bin/verilator" ]]; then
+    echo "Missing Verilator under $suite_bin." >&2
+    exit 2
+fi
+[[ "$mode" != --deps-only ]] || exit 0
 
 echo
 echo "== build smart =="
-cmake -B build -S .
+cmake -B build -S . -DSMART_EXTERNAL_HWCBMC="$SMART_EXTERNAL_HWCBMC" \
+    -DSMART_HWCBMC_DIR="${SMART_HWCBMC_DIR:-}" -DSMART_DEPS_ROOT="$SMART_DEPS_ROOT" \
+    -DCVC5_ROOT="$cvc5_dir"
 cmake --build build --target smart -j"$jobs"
 
 echo
 echo "== verify =="
-# No PATH juggling here on purpose: the binary finds the tools this script
-# just built, relative to itself. If that stops being true, this fails.
-./build/smart --check-env
+PATH="$PATH:$suite_bin" ./build/smart --check-env
 echo
 echo "Done. Try:  ./build/smart Benchmark/user/tiny_and/tiny_and.sv"

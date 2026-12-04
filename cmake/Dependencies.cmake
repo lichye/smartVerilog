@@ -13,7 +13,15 @@
 
 set(SMART_DEPS_ROOT "${CMAKE_SOURCE_DIR}/.deps" CACHE PATH
     "Locally installed SMART dependencies")
-set(HWCBMC_DIR "${SMART_DEPS_ROOT}/hw-cbmc")
+if(SMART_EXTERNAL_HWCBMC)
+    set(SMART_HWCBMC_DIR "" CACHE PATH "Prebuilt hw-cbmc checkout")
+    if(NOT SMART_HWCBMC_DIR)
+        message(FATAL_ERROR "Set SMART_HWCBMC_DIR to the prebuilt Crisp hw-cbmc checkout.")
+    endif()
+    get_filename_component(HWCBMC_DIR "${SMART_HWCBMC_DIR}" ABSOLUTE)
+else()
+    set(HWCBMC_DIR "${SMART_DEPS_ROOT}/hw-cbmc")
+endif()
 set(HWCBMC_CBMC_DIR ${HWCBMC_DIR}/lib/cbmc)
 
 if(NOT EXISTS ${HWCBMC_CBMC_DIR}/src)
@@ -44,25 +52,39 @@ set(HWCBMC_LIBS
 
 set(HWCBMC_EBMC ${HWCBMC_DIR}/src/ebmc/ebmc)
 
-include(ProcessorCount)
-ProcessorCount(HWCBMC_JOBS)
-if(HWCBMC_JOBS EQUAL 0)
-    set(HWCBMC_JOBS 1)
+if(SMART_EXTERNAL_HWCBMC)
+    list(APPEND HWCBMC_LIBS
+        ${HWCBMC_DIR}/src/ebmc/ebmc_language.o
+        ${HWCBMC_DIR}/src/ebmc/show_modules.o)
+    foreach(artifact IN LISTS HWCBMC_LIBS HWCBMC_EBMC)
+        if(NOT EXISTS "${artifact}")
+            message(FATAL_ERROR "Missing ${artifact}. Build EBMC in the Crisp checkout first.")
+        endif()
+    endforeach()
+else()
+    if(NOT DEFINED HWCBMC_JOBS)
+        include(ProcessorCount)
+        ProcessorCount(HWCBMC_JOBS)
+        if(HWCBMC_JOBS EQUAL 0)
+            set(HWCBMC_JOBS 1)
+        endif()
+    endif()
+
+    add_custom_command(
+        OUTPUT ${HWCBMC_LIBS} ${HWCBMC_EBMC}
+        COMMAND ${CMAKE_COMMAND} -E env "SMART_DEPS_ROOT=${SMART_DEPS_ROOT}"
+            ${CMAKE_SOURCE_DIR}/tools/build-hw-cbmc.sh ${HWCBMC_JOBS}
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        DEPENDS
+            ${CMAKE_SOURCE_DIR}/tools/build-hw-cbmc.sh
+            ${CMAKE_SOURCE_DIR}/tools/apply-hw-cbmc-patches.sh
+            ${CMAKE_SOURCE_DIR}/tools/patches/hw-cbmc/0001-verilog-keep-single-attribute-instances.patch
+        COMMENT "Building hw-cbmc (ebmc + Verilog frontend) — slow, one-off"
+        VERBATIM
+        USES_TERMINAL)
+
+    add_custom_target(hw-cbmc DEPENDS ${HWCBMC_LIBS} ${HWCBMC_EBMC})
 endif()
-
-add_custom_command(
-    OUTPUT ${HWCBMC_LIBS} ${HWCBMC_EBMC}
-    COMMAND ${CMAKE_SOURCE_DIR}/tools/build-hw-cbmc.sh ${HWCBMC_JOBS}
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    DEPENDS
-        ${CMAKE_SOURCE_DIR}/tools/build-hw-cbmc.sh
-        ${CMAKE_SOURCE_DIR}/tools/apply-hw-cbmc-patches.sh
-        ${CMAKE_SOURCE_DIR}/tools/patches/hw-cbmc/0001-verilog-keep-single-attribute-instances.patch
-    COMMENT "Building hw-cbmc (ebmc + Verilog frontend) — slow, one-off"
-    VERBATIM
-    USES_TERMINAL)
-
-add_custom_target(hw-cbmc DEPENDS ${HWCBMC_LIBS} ${HWCBMC_EBMC})
 
 # What consumers link against.
 add_library(hwcbmc_frontend INTERFACE)
@@ -76,6 +98,8 @@ target_compile_definitions(hwcbmc_frontend INTERFACE
     "LOCAL_IREP_IDS=<hw_cbmc_irep_ids.h>")
 target_link_libraries(hwcbmc_frontend INTERFACE
     -Wl,--start-group ${HWCBMC_LIBS} -Wl,--end-group)
-add_dependencies(hwcbmc_frontend hw-cbmc)
+if(NOT SMART_EXTERNAL_HWCBMC)
+    add_dependencies(hwcbmc_frontend hw-cbmc)
+endif()
 
 # The checker stage invokes this binary through the runtime dependency path.

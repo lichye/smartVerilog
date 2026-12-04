@@ -1,4 +1,5 @@
 #include "Pipeline.h"
+#include "SyGuSGenerater.h"
 
 #include "../Version.h"
 
@@ -11,6 +12,7 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <optional>
 #include <mutex>
 #include <random>
@@ -98,9 +100,11 @@ private:
 const char* statusName(BlockStatus status) {
     switch (status) {
         case BlockStatus::Verified: return "verified";
+        case BlockStatus::Refuted: return "refuted";
+        case BlockStatus::Unknown: return "unknown";
         case BlockStatus::NoAssertion: return "no-assertion";
         case BlockStatus::TimedOut: return "timed-out";
-        case BlockStatus::Failed: return "failed";
+        case BlockStatus::Failed: return "error";
     }
     return "unknown";
 }
@@ -129,8 +133,12 @@ std::string timestamp() {
 
 // Which tool a name resolves to, or "" when it is not on PATH.
 std::string which(const std::string& tool) {
+    auto executable = [](const fs::path& path) {
+        std::error_code error;
+        return fs::is_regular_file(path, error) && access(path.c_str(), X_OK) == 0;
+    };
     if (tool.find('/') != std::string::npos)
-        return fs::exists(tool) ? tool : std::string();
+        return executable(tool) ? tool : std::string();
 
     const char* path = std::getenv("PATH");
     if (path == nullptr) return {};
@@ -139,8 +147,7 @@ std::string which(const std::string& tool) {
     while (std::getline(entries, dir, ':')) {
         if (dir.empty()) continue;
         const auto candidate = fs::path(dir) / tool;
-        std::error_code error;
-        if (fs::exists(candidate, error)) return candidate.string();
+        if (executable(candidate)) return candidate.string();
     }
     return {};
 }
@@ -152,7 +159,8 @@ std::string firstLineOf(const std::string& command) {
     std::string line;
     if (fgets(buffer.data(), static_cast<int>(buffer.size()), pipe) != nullptr)
         line = buffer.data();
-    pclose(pipe);
+    while (fgets(buffer.data(), static_cast<int>(buffer.size()), pipe) != nullptr) {}
+    if (pclose(pipe) != 0) return {};
     while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
         line.pop_back();
     return line;
@@ -163,33 +171,10 @@ std::string firstLineOf(const std::string& command) {
 std::string versionToken(const std::string& banner) {
     const std::string marker = "version ";
     const auto at = banner.find(marker);
-    if (at == std::string::npos) return {};
-    const auto start = at + marker.size();
+    const auto start = at != std::string::npos ? at + marker.size() :
+                       banner.rfind("cvc5 ", 0) == 0 ? 5 : std::string::npos;
+    if (start == std::string::npos) return {};
     return banner.substr(start, banner.find(' ', start) - start);
-}
-
-// Sibling .sv/.v files, which multi-file designs keep their submodules in.
-// A sibling that declares the top module itself is skipped: `smart` writes
-// <top>_assertion.sv beside its input, and a second run in the same directory
-// must not treat its own previous output as part of the design.
-std::vector<std::string> designFilesFor(const std::string& main,
-                                        const std::string& top) {
-    std::vector<std::string> files{main};
-    const auto parent = fs::path(main).parent_path();
-    std::vector<std::string> siblings;
-    std::error_code error;
-    for (const auto& entry :
-         fs::directory_iterator(parent.empty() ? fs::path(".") : parent, error)) {
-        if (!entry.is_regular_file()) continue;
-        const auto extension = entry.path().extension().string();
-        if (extension != ".sv" && extension != ".v") continue;
-        if (fs::equivalent(entry.path(), fs::path(main), error)) continue;
-        if (frontend::declaresModule(entry.path().string(), top)) continue;
-        siblings.push_back(entry.path().string());
-    }
-    std::sort(siblings.begin(), siblings.end());
-    files.insert(files.end(), siblings.begin(), siblings.end());
-    return files;
 }
 
 std::optional<frontend::ResetInfo> parseResetOption(const std::string& text) {
@@ -239,40 +224,33 @@ ExitCode Pipeline::run(RunSummary& summary) {
         return ExitCode::UserError;
     }
 
-    std::string top = options_.getString("top");
-    if (top.empty()) top = fs::path(mainFile).stem().string();
-    summary.top = top;
+    const auto requestedModule = options_.getString("module");
 
-    // The module the invariants are about. The design is still elaborated,
-    // simulated and checked as a whole from `top`; this only decides whose
-    // signals become candidates and whose body the assertions are written
-    // into. Pointing it at a submodule mines that block with its parent as
-    // the environment.
-    std::string mineModule = options_.getString("module");
-    if (mineModule.empty()) mineModule = top;
-    // A VCD scope is an instance (DFF_0); a property is written into a module
-    // definition (dff). Candidate variables key off the former, injection off
-    // the latter, and only the design knows the mapping.
-    std::string injectModule = mineModule;
+    const bool discoverSiblings = inputs.size() == 1 && options_.getBool("discover_siblings");
+    std::vector<std::string> designFiles;
 
-    std::vector<std::string> designFiles =
-        inputs.size() > 1 ? inputs : designFilesFor(mainFile, top);
 
+    const auto simulatorName = options_.getString("simulator");
+    const bool useVerilator = simulatorName.empty() || simulatorName == "verilator";
 
     // ---- frontend ------------------------------------------------------
     frontend::ModuleInfo info;
+    std::vector<frontend::ElaboratedInstance> instances;
     frontend::HwcbmcOptions frontendOptions;
-    frontendOptions.autoDiscoverSiblings = inputs.size() <= 1;
+    frontendOptions.autoDiscoverSiblings = discoverSiblings;
     for (std::size_t i = 1; i < inputs.size(); ++i)
         frontendOptions.extraFiles.push_back(inputs[i]);
     try {
-        info = frontend::parseModuleFile(mainFile, top, frontendOptions);
+        info = frontend::parseModuleFile(mainFile, options_.getString("top"), frontendOptions,
+                                         useVerilator || !requestedModule.empty() ? &instances : nullptr,
+                                         &designFiles);
     } catch (const std::exception& e) {
         std::cerr << "smart: " << e.what() << "\n";
         return ExitCode::UserError;
     }
-    if (!frontendOptions.elaborated)
-        say("warning: widths unresolved (" + frontendOptions.elaborationError + ")");
+
+    const auto& top = info.top;
+    summary.top = top;
 
     if (info.ports.empty() && info.freeRegs.empty()) {
         std::cerr << "smart: module '" << top
@@ -285,19 +263,78 @@ ExitCode Pipeline::run(RunSummary& summary) {
     if (workRoot.empty()) workRoot = "smart-work-" + top;
     WorkDir work(fs::absolute(workRoot).string());
 
-    // A VCD scope is an instance; a property is written into a module
-    // definition. Ask the elaborator which module the named instance is, and
-    // fall back to treating the name as a module when it is not an instance.
-    if (mineModule != top) {
-        const auto defined = simgen::definingModule(designFiles, top, mineModule,
-                                                    "verilator", work.root());
-        if (!defined.empty()) {
-            injectModule = defined;
-            say("[" + timestamp() + "] mining instance " + mineModule +
-                ", writing into module " + injectModule);
+    if (!frontendOptions.elaborated)
+        say("warning: widths unresolved (" + frontendOptions.elaborationError + ")");
+#if !SMART_EXTERNAL_HWCBMC
+    if (useVerilator || !requestedModule.empty()) {
+        std::map<std::string, frontend::ModuleInfo> modules;
+        const auto prefix = top + ".";
+        for (const auto& instance :
+             simgen::enumerateInstances(designFiles, top, "verilator", work.root())) {
+            if (instance.module.empty() || instance.verilogHierarchy.rfind(prefix, 0) != 0)
+                continue;
+            auto [module, inserted] = modules.try_emplace(instance.module);
+            if (inserted) {
+                auto moduleOptions = frontendOptions;
+                try {
+                    module->second = frontend::parseModuleFile(mainFile, instance.module,
+                                                               moduleOptions);
+                } catch (const std::exception&) {
+                    // A module unavailable to the legacy frontend has no metadata.
+                }
+            }
+            std::vector<std::string> inputs;
+            for (const auto& port : module->second.ports)
+                if (port.dir == "input")
+                    inputs.push_back(port.name);
+            instances.push_back({instance.verilogHierarchy.substr(prefix.size()),
+                                 instance.module, module->second.freeRegs, std::move(inputs)});
         }
     }
+#endif
+
+    // Resolve the exact trace scope and the source module separately. The
+    // property is inserted into the module, so EBMC checks every instance.
+    const auto clock = frontend::guessClock(info, options_.getString("clock")).value_or("");
+    auto assertionClock = clock;
+    std::string mineModule = top;
+    std::string injectModule = top;
+    if (!requestedModule.empty() && requestedModule != top) {
+        const auto exact = std::find_if(instances.begin(), instances.end(), [&](const auto& instance) {
+            return requestedModule == instance.path || requestedModule == top + "." + instance.path;
+        });
+        const frontend::ElaboratedInstance* selected = nullptr;
+        if (exact != instances.end()) {
+            selected = &*exact;
+        } else {
+            for (const auto& instance : instances) {
+                const auto leaf = instance.path.substr(instance.path.find_last_of('.') + 1);
+                if (requestedModule != leaf && requestedModule != instance.module) continue;
+                if (selected != nullptr) {
+                    std::cerr << "smart: ambiguous --module '" << requestedModule
+                              << "', specify the full instance path\n";
+                    return ExitCode::UserError;
+                }
+                selected = &instance;
+            }
+        }
+        if (selected == nullptr) {
+            std::cerr << "smart: no instance matches --module '" << requestedModule << "'\n";
+            return ExitCode::UserError;
+        }
+        mineModule = top + "." + selected->path;
+        injectModule = selected->module;
+        // A property written into a child can only sample a clock in that
+        // module's scope. Prefer the selected design clock when it is a port.
+        if (std::find(selected->inputs.begin(), selected->inputs.end(), clock) ==
+            selected->inputs.end())
+            assertionClock = frontend::guessClock(selected->inputs).value_or("");
+        say("[" + timestamp() + "] mining instance " + mineModule +
+            ", writing into module " + injectModule);
+    }
+
     summary.workDir = work.root();
+    std::vector<std::string> workdirDesign;
 
     try {
         work.create();
@@ -305,17 +342,25 @@ ExitCode Pipeline::run(RunSummary& summary) {
         // runtime/verilog and runtime/formal hold the design as the checker
         // sees it: originals, plus any --assume the user asked for.
         const auto assumes = options_.getStringList("assume");
+        const auto assumeTarget = assumes.empty() ? std::string{} :
+                                  emit::fileDeclaringModule(designFiles, top);
+        if (!assumes.empty() && assumeTarget.empty())
+            throw std::runtime_error("cannot locate module for --assume: " + top);
         for (const auto& file : designFiles) {
             auto source = readFile(file);
-            if (!assumes.empty() &&
-                fs::path(file).stem().string() == fs::path(mainFile).stem().string())
-                source = frontend::injectAssumes(source, top, assumes,
-                                                 options_.getString("clock"));
+            if (file == assumeTarget)
+                source = frontend::injectAssumes(source, top, assumes, clock);
             const auto name = fs::path(file).filename().string();
-            writeFile(work.verilogDir() + "/" + name, source);
+            const auto copy = work.verilogDir() + "/" + name;
+            if (std::find(workdirDesign.begin(), workdirDesign.end(), copy) != workdirDesign.end())
+                throw std::runtime_error("design filenames collide in the work directory: " + name);
+            writeFile(copy, source);
+            workdirDesign.push_back(copy);
             writeFile(work.formalDir() + "/" + name, source);
         }
-        writeFile(work.effectiveConfigFile(), options_.toJson());
+        auto blockOptions = options_;
+        blockOptions.set("clock", assertionClock);
+        writeFile(work.effectiveConfigFile(), blockOptions.toJson());
         // Start fresh: a stale log from a previous run in the same workdir
         // would be worse than none.
         std::error_code error;
@@ -351,10 +396,9 @@ ExitCode Pipeline::run(RunSummary& summary) {
     harness.simulationTimeoutSeconds =
         static_cast<int>(options_.getInt("simulation_timeout"));
 
-    const auto simulatorName = options_.getString("simulator");
     if (simulatorName == "iverilog" || simulatorName == "icarus") {
         harness.simulator = simgen::Simulator::Icarus;
-    } else if (simulatorName == "verilator" || simulatorName.empty()) {
+    } else if (useVerilator) {
         harness.simulator = simgen::Simulator::Verilator;
     } else {
         std::cerr << "smart: unknown simulator '" << simulatorName
@@ -362,59 +406,15 @@ ExitCode Pipeline::run(RunSummary& summary) {
         return ExitCode::UserError;
     }
 
-    // `(* anyseq *)` inside an instance is still a free input; the frontend
-    // only reports the top module's, so ask it again per instantiated module
-    // and translate each hit into the flattened path Verilator exposes.
-    // Without this a submodule's free register sits at zero for the whole
-    // trace, which is not "free" and quietly narrows every constraint drawn
-    // from it.
-    if (harness.simulator == simgen::Simulator::Verilator) {
-        const auto instances = simgen::enumerateInstances(designFiles, top,
-                                                          "verilator", work.root());
-        std::map<std::string, frontend::ModuleInfo> perModule;
-        for (const auto& instance : instances) {
-            if (instance.module == top) continue;
-            auto known = perModule.find(instance.module);
-            if (known == perModule.end()) {
-                frontend::ModuleInfo submodule;
-                try {
-                    frontend::HwcbmcOptions subOptions = frontendOptions;
-                    submodule = frontend::parseModuleFile(mainFile, instance.module,
-                                                          subOptions);
-                } catch (const std::exception&) {
-                    // A module we cannot parse simply contributes nothing.
-                }
-                known = perModule.emplace(instance.module, submodule).first;
-            }
-            if (known->second.freeRegs.empty()) continue;
-
-            // hier is dotted (top.genblk1.inst); Verilator flattens it.
-            std::string flat = instance.hierarchy;
-            for (auto& c : flat)
-                if (c == '.') c = '\1';
-            std::string path;
-            std::size_t at = 0;
-            while (at < flat.size()) {
-                const auto next = flat.find('\1', at);
-                if (!path.empty()) path += "__DOT__";
-                path += flat.substr(at, next == std::string::npos ? next : next - at);
-                if (next == std::string::npos) break;
-                at = next + 1;
-            }
-            for (const auto& reg : known->second.freeRegs) {
-                simgen::HierarchicalFreeReg hier;
-                hier.kind = reg.kind;
-                hier.width = reg.width;
-                hier.name = reg.name;
-                hier.flatPath = path + "__DOT__" + reg.name;
-                harness.hierFreeRegs.push_back(hier);
-            }
-        }
-        if (!harness.hierFreeRegs.empty())
-            say("[" + timestamp() + "] driving " +
-                std::to_string(harness.hierFreeRegs.size()) +
-                " free registers inside instances");
+    // Use the width of each elaborated instance, including parameter overrides.
+    if (useVerilator) {
+        for (const auto& instance : instances)
+            for (const auto& reg : instance.freeRegs)
+                harness.hierFreeRegs.push_back({reg.kind, reg.width, {}, reg.name, instance.path});
     }
+    if (!harness.hierFreeRegs.empty())
+        say("[" + timestamp() + "] driving " +
+            std::to_string(harness.hierFreeRegs.size()) + " free registers inside instances");
 
     const auto policyName = options_.getString("trace_policy");
     if (policyName == "fuzz") {
@@ -440,11 +440,6 @@ ExitCode Pipeline::run(RunSummary& summary) {
     try {
         // Simulate the design as it sits in the workdir, so the traces match
         // the sources the blocks reason about.
-        std::vector<std::string> workdirDesign;
-        for (const auto& file : designFiles)
-            workdirDesign.push_back(work.verilogDir() + "/" +
-                                    fs::path(file).filename().string());
-
         // The workdir root, not sim_src: runSimulations makes its own
         // sim_src/ underneath for the assume-stripped copies.
         const auto sim = simgen::runSimulations(info, workdirDesign, work.root(),
@@ -548,6 +543,7 @@ ExitCode Pipeline::run(RunSummary& summary) {
     runner.injectModule = injectModule;
     runner.configPath = work.effectiveConfigFile();
     runner.logsDir = work.logsDir();
+    runner.designFiles = workdirDesign;
     runner.jobs = jobs;
     runner.coreTimeoutSeconds = static_cast<int>(options_.getInt("core_timeout"));
 
@@ -616,25 +612,8 @@ ExitCode Pipeline::run(RunSummary& summary) {
                     mined.insert(result.assertion).second)
                     ++foundThisRound;
 
-                // Why a block found nothing decides what to do about it, and
-                // the three reasons want opposite responses. Measured on
-                // s838/c880: infeasible 44-47%, refuted 0.5-29%, killed
-                // 0-4%. Without this the log said "no-assertion" for all
-                // three and the exit code had to be decoded by hand.
-                //
-                //   0    the block verified an assertion
-                //   1    a candidate was synthesised and did not verify
-                //   255  smart.cpp exit(-1): SyGuS found nothing, or cvc5 gave
-                //        up on the problem
-                //   127  the child never got as far as running
-                //   -1   killed by a signal, i.e. it ran out of wall clock
-                const char* reason =
-                    result.exitCode == 0     ? "verified"
-                    : result.exitCode == 1   ? "refuted"
-                    : result.exitCode == 255 ? "infeasible"
-                    : result.exitCode == 127 ? "setup-failed"
-                    : result.exitCode < 0    ? "killed"
-                                             : "other";
+                const char* reason = result.status == BlockStatus::NoAssertion
+                    ? "infeasible" : statusName(result.status);
 
                 std::ostringstream record;
                 record << "\"reason\":\"" << reason << "\","
@@ -674,19 +653,41 @@ ExitCode Pipeline::run(RunSummary& summary) {
         }
 
         {
-            std::size_t timedOut = 0, failed = 0, verified = 0;
+            std::size_t timedOut = 0, failed = 0, verified = 0, refuted = 0, unknown = 0;
+            const BlockResult* firstFailure = nullptr;
             for (const auto& result : results) {
-                if (result.status == BlockStatus::TimedOut) ++timedOut;
-                else if (result.status == BlockStatus::Failed) ++failed;
-                else if (result.status == BlockStatus::Verified) ++verified;
+                switch (result.status) {
+                case BlockStatus::TimedOut: ++timedOut; break;
+                case BlockStatus::Failed:
+                    ++failed;
+                    if (firstFailure == nullptr) firstFailure = &result;
+                    break;
+                case BlockStatus::Verified: ++verified; break;
+                case BlockStatus::Refuted: ++refuted; break;
+                case BlockStatus::Unknown: ++unknown; break;
+                case BlockStatus::NoAssertion: break;
+                }
             }
             runLog.record("\"stage\":\"round\",\"round\":" + std::to_string(round) +
                           ",\"blocks\":" + std::to_string(jobsThisRound.size()) +
                           ",\"verified\":" + std::to_string(verified) +
+                          ",\"refuted\":" + std::to_string(refuted) +
+                          ",\"unknown\":" + std::to_string(unknown) +
                           ",\"timed_out\":" + std::to_string(timedOut) +
                           ",\"failed\":" + std::to_string(failed) +
                           ",\"new\":" + std::to_string(foundThisRound) +
                           ",\"total\":" + std::to_string(mined.size()));
+
+            if (firstFailure != nullptr) {
+                const auto log = runner.logsDir + "/core_" + firstFailure->job.coreId + ".log";
+                std::cerr << "smart: " << failed << " synthesis block(s) failed; first block exited "
+                          << firstFailure->exitCode << " (" << log << ")\n";
+                std::ifstream input(log);
+                for (std::string line; std::getline(input, line);)
+                    if (line.rfind("smart: ", 0) == 0) std::cerr << line << '\n';
+                summary.workDirKept = true;
+                return ExitCode::Failure;
+            }
         }
 
         if (!options_.getBool("blockified")) break;
@@ -895,8 +896,10 @@ ExitCode Pipeline::run(RunSummary& summary) {
     summary.finalUnbounded = finalUnbounded;
     if (finalChecked && !assertions.empty()) {
         emit::CheckOptions check;
+        check.legacyOutput = options_.getString("ebmc_checker") == "legacy";
         check.topModule = top;
         check.injectModule = injectModule;
+        check.clock = assertionClock;
         check.bound = static_cast<int>(options_.getInt("bound"));
         check.unbounded = finalUnbounded;
         check.timeoutSeconds = static_cast<int>(options_.getInt("check_timeout"));
@@ -904,26 +907,28 @@ ExitCode Pipeline::run(RunSummary& summary) {
         check.scratchDir = work.formalDir();
         // The property goes into whichever file declares the target module,
         // and every other file is handed to EBMC untouched.
-        std::vector<std::string> inWorkdir;
-        for (const auto& file : designFiles)
-            inWorkdir.push_back(work.verilogDir() + "/" +
-                                fs::path(file).filename().string());
-        auto target = emit::fileDeclaringModule(inWorkdir, injectModule);
-        if (target.empty()) target = inWorkdir.front();
-        for (const auto& file : inWorkdir)
-            if (file != target) check.extraFiles.push_back(file);
+        auto target = emit::fileDeclaringModule(workdirDesign, injectModule);
+        if (target.empty()) throw std::runtime_error("cannot locate module " + injectModule);
+        check.extraFiles = workdirDesign;
+        const auto location = std::find(check.extraFiles.begin(), check.extraFiles.end(), target);
+        check.designFileIndex = static_cast<std::size_t>(location - check.extraFiles.begin());
+        check.extraFiles.erase(location);
 
         say("[" + timestamp() + "] checking " + std::to_string(assertions.size()) +
             " assertions against the original design");
 
         const auto checked = emit::checkAssertions(target, assertions, check);
-        std::size_t refuted = 0, timedOutChecks = 0, errors = 0;
+        std::size_t refuted = 0, unknown = 0, timedOutChecks = 0, errors = 0;
         for (const auto& result : checked) {
             switch (result.status) {
                 case emit::CheckStatus::Verified: verified.push_back(result.assertion); break;
                 case emit::CheckStatus::Refuted: ++refuted; break;
+                case emit::CheckStatus::Unknown: ++unknown; break;
                 case emit::CheckStatus::TimedOut: ++timedOutChecks; break;
-                case emit::CheckStatus::Error: ++errors; break;
+                case emit::CheckStatus::Error:
+                    ++errors;
+                    std::cerr << "smart: EBMC final check failed: " << result.detail << "\n";
+                    break;
             }
         }
         // Record HOW they were proved, not just how many. A bounded run
@@ -934,12 +939,16 @@ ExitCode Pipeline::run(RunSummary& summary) {
                       (check.unbounded ? "k-induction" : "bounded") + "\",\"bound\":" +
                       (check.unbounded ? std::string("null")
                                        : std::to_string(check.bound)) +
-                      ",\"checked\":" +
-                      std::to_string(checked.size()) + ",\"verified\":" +
-                      std::to_string(verified.size()) + ",\"refuted\":" +
-                      std::to_string(refuted) + ",\"timed_out\":" +
-                      std::to_string(timedOutChecks) + ",\"errors\":" +
-                      std::to_string(errors));
+                      ",\"checked\":" + std::to_string(checked.size()) +
+                      ",\"verified\":" + std::to_string(verified.size()) +
+                      ",\"refuted\":" + std::to_string(refuted) +
+                      ",\"timed_out\":" + std::to_string(timedOutChecks) +
+                      ",\"unknown\":" + std::to_string(unknown) +
+                      ",\"errors\":" + std::to_string(errors));
+        if (errors != 0) {
+            summary.workDirKept = true;
+            return ExitCode::Failure;
+        }
     } else {
         verified = assertions;
     }
@@ -974,7 +983,7 @@ ExitCode Pipeline::run(RunSummary& summary) {
                                   : emit::VerificationMode::Bounded);
         emit::writeAssertionFile(sourceForOutput, output, injectModule, verified,
                                  options_.toJson(), verification,
-                                 static_cast<int>(options_.getInt("bound")));
+                                 static_cast<int>(options_.getInt("bound")), assertionClock);
     } catch (const std::exception& e) {
         std::cerr << "smart: cannot write " << output << ": " << e.what() << "\n";
         summary.workDirKept = true;
@@ -1003,6 +1012,7 @@ ExitCode checkEnvironment(const Options& options, const std::string& selfExecuta
         std::string name;
         std::string versionFlag;
         bool required;
+        std::string executable{};
     };
     const bool useVerilator = options.getString("simulator") == "verilator" ||
                               options.getString("simulator").empty();
@@ -1013,22 +1023,25 @@ ExitCode checkEnvironment(const Options& options, const std::string& selfExecuta
         {"verilator", "--version", useVerilator},
         {"iverilog", "-V", !useVerilator},
         {"vvp", "-V", !useVerilator},
-        {"ebmc", "--version", true},
-        {"cvc5", "--version", subprocess},
+        {"ebmc", "--version", true, helper::ebmcExecutable()},
+        {"cvc5", "--version", options.getBool("sygus_subprocess"), cvc5Executable()},
     };
 
     bool ok = true;
     for (const auto& tool : tools) {
-        const auto path = which(tool.name);
+        const auto path = which(tool.executable.empty() ? tool.name : tool.executable);
         if (path.empty()) {
             std::cout << "[MISSING] " << tool.name
                       << (tool.required ? "" : " (optional)") << "\n";
             if (tool.required) ok = false;
             continue;
         }
-        const auto versionLine =
-            firstLineOf(helper::shellQuote(path) + " " + tool.versionFlag);
-
+        const auto versionLine = firstLineOf(helper::shellQuote(path) + " " + tool.versionFlag);
+        if (versionLine.empty()) {
+            std::cout << "[FAILED]  " << tool.name << "  " << path << " (version command failed)\n";
+            if (tool.required) ok = false;
+            continue;
+        }
         // oss-cad-suite bundles cvc5 1.0.1-dev, and when its bin/ precedes
         // ours on PATH that is the binary --sygus-subprocess would run. The
         // solver version decides what gets synthesised, so the binary has to

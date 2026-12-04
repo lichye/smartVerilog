@@ -83,20 +83,20 @@ void testInjection() {
         "  assign y = a & b;\n"
         "endmodule\n";
 
-    const auto injected = injectAssertions(source, "tiny_and", {"y == (a & b)"});
-    check(contains(injected, "assert property (y == (a & b));"),
+    const auto injected = injectAssertions(source, "tiny_and", {"y == (a & b)"}, "");
+    check(contains(injected, "always_comb assert (y == (a & b));"),
           "assertion is injected");
-    const auto assertPos = injected.find("assert property");
+    const auto assertPos = injected.find("always_comb assert");
     const auto endPos = injected.find("endmodule");
     check(assertPos < endPos, "and lands before endmodule");
     check(contains(injected, "assign y = a & b;"), "the design is left intact");
 
-    const auto none = injectAssertions(source, "tiny_and", {});
+    const auto none = injectAssertions(source, "tiny_and", {}, "");
     check(none == source, "no assertions means no change at all");
 
     bool threw = false;
     try {
-        injectAssertions(source, "not_here", {"x"});
+        injectAssertions(source, "not_here", {"x"}, "");
     } catch (const std::exception&) {
         threw = true;
     }
@@ -113,8 +113,8 @@ void testMultipleModules() {
         "  assign b = a;\n"
         "endmodule\n";
 
-    const auto injected = injectAssertions(source, "top", {"b == a"});
-    const auto assertPos = injected.find("assert property");
+    const auto injected = injectAssertions(source, "top", {"b == a"}, "");
+    const auto assertPos = injected.find("always_comb assert");
     const auto topPos = injected.find("module top");
     check(assertPos > topPos,
           "injection targets the named module, not the first one");
@@ -140,12 +140,12 @@ void testOutputGuaranteeLabels() {
     };
 
     writeAssertionFile(input, output, "top", {"1'b1"}, "{}",
-                       VerificationMode::KInduction, 10);
+                       VerificationMode::KInduction, 10, "");
     check(contains(readOutput(), "k-induction-proved invariant"),
           "k-induction output is labelled as an invariant");
 
     writeAssertionFile(input, output, "top", {"1'b1"}, "{}",
-                       VerificationMode::Bounded, 17);
+                       VerificationMode::Bounded, 17, "");
     const auto bounded = readOutput();
     check(contains(bounded, "bounded-verified assertion") &&
               contains(bounded, "not an invariant") &&
@@ -153,7 +153,7 @@ void testOutputGuaranteeLabels() {
           "bounded output states its weaker guarantee");
 
     writeAssertionFile(input, output, "top", {"1'b1"}, "{}",
-                       VerificationMode::Unchecked, 10);
+                       VerificationMode::Unchecked, 10, "");
     const auto unchecked = readOutput();
     check(contains(unchecked, "unverified candidate assertion") &&
               contains(unchecked, "prove before use"),

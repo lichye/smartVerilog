@@ -7,6 +7,7 @@
 #include "SygusExpr.h"
 #include "Module.h"
 #include "Timer.h"
+#include "Ebmc.h"
 enum PropertyType{
     
     SAFT_PROPERTY,
@@ -50,20 +51,24 @@ class VerilogChecker {
         
         //The check function will return true if the state is reachable
         bool checkStateReachability(State*);
-        bool checkExprSafety(SygusFunction*,std::string);
+        smart::helper::EbmcResult checkExprSafety(SygusFunction*, const std::string& tracePath,
+                                                  const std::string& scope);
+        void setDesignFiles(const std::vector<std::string>& files);
         void setBound(int);
         // Bound for checkStateReachability only; -1 selects k-induction.
         void setReachabilityBound(int);
         void setUnboundCheck(bool);
+        void setLegacyEbmcOutput(bool legacy);
         void setTopModule(std::string);
         void setInjectModule(std::string);
-        void setModuleTime(std::string);
+        void setClock(std::string);
         void setHomePath(std::string);
         Constrains fixupConstrains(Constrains);
         void setSignals(std::vector<Signal>*);
         void setTimer(Timer*);
     private:
         Timer* timer;
+        bool legacyEbmcOutput = false;
         bool unboundCheck;
         int bound;
         int reachabilityBound = 10;
@@ -84,7 +89,7 @@ class VerilogChecker {
         // --top <design top> while the invariant belongs to whichever module
         // its variables live in. Empty means "same as topModule".
         std::string injectModule;
-        std::string moduleTime;
+        std::string clock;
 
         std::vector<std::string> properties;
         std::vector<PropertyType> propertyTypes;
@@ -94,8 +99,10 @@ class VerilogChecker {
 
         void writeVerilogFile();
         void deleteVerilogFile();
-        bool runEBMC();
-        bool runEBMC(std::string);
+        std::string propertyLabel;
+        std::size_t designFileIndex = 0;
+        smart::helper::EbmcResult runEBMC(const std::string& trace = {},
+                                         const std::string& scope = {});
         bool runSby();
 
         std::string generateFormalFilePath(PropertyType);

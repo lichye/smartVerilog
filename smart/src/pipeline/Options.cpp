@@ -30,8 +30,10 @@ std::vector<OptionSpec> buildTable() {
     using T = OptionType;
     std::vector<OptionSpec> table = {
         // --- input / output --------------------------------------------
+        {"discover_siblings", "discover-siblings", 0, T::Bool, true, "", "",
+         "look for sibling Verilog files when given a single input"},
         {"top", "top", 0, T::String, std::string(""), "", "NAME",
-         "top module name (default: file stem)"},
+         "top module name (default: the sole uninstantiated module)"},
         // Which module the invariants are about. The design is still
         // elaborated and checked from `top`; this selects whose signals become
         // candidates and whose body the assertions are written into, so a
@@ -66,6 +68,9 @@ std::vector<OptionSpec> buildTable() {
          "output file (default: <top>_assertion.sv next to the input)"},
         {"workdir", "workdir", 0, T::String, std::string(""), "", "DIR",
          "working directory (default: ./smart-work-<top>)"},
+        {"allow_constant_oob_read", "allow-constant-oob-read", 0, T::Bool, false, "", "",
+         "read the out-of-range bits of a compile-time constant select as x "
+         "(passed to every EBMC front-end and check run)"},
         {"keep_work", "keep-work", 0, T::Bool, false, "", "",
          "keep the working directory on success"},
         {"assume", "assume", 0, T::StringList, std::vector<std::string>{}, "",
@@ -143,6 +148,9 @@ std::vector<OptionSpec> buildTable() {
          "", "unbounded check inside blocks"},
         {"check_timeout", "check-timeout", 0, T::Int, 180LL, "", "SECS",
          "per-assertion EBMC timeout"},
+        {"ebmc_checker", "ebmc-checker", 0, T::String,
+         std::string(SMART_EXTERNAL_HWCBMC ? "named" : "legacy"), "", "MODE",
+         "EBMC result interface: legacy text or named XML (legacy | named)"},
         {"checker", "", 0, T::Bool, true, "Workflow.Checker", "",
          "run the final checker stage"},
 
@@ -441,6 +449,7 @@ void Options::validate() const {
                                  " (got '" + rendered + "')");
     };
 
+    validateMode("ebmc_checker", {"legacy", "named"});
     validateMode("bv_predicates", {"off", "unsigned"});
     validateMode("assumption_mining", {"off", "suggest"});
 }

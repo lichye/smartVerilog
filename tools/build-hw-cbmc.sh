@@ -8,7 +8,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-submodule="$(cd "$here/.." && pwd)/.deps/hw-cbmc"
+submodule="${SMART_DEPS_ROOT:-$(cd "$here/.." && pwd)/.deps}/hw-cbmc"
 patches_dir="$here/patches/hw-cbmc"
 jobs="${1:-$(nproc)}"
 
