@@ -12,6 +12,7 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <optional>
 #include <mutex>
 #include <random>
@@ -170,33 +171,10 @@ std::string firstLineOf(const std::string& command) {
 std::string versionToken(const std::string& banner) {
     const std::string marker = "version ";
     const auto at = banner.find(marker);
-    if (at == std::string::npos) return {};
-    const auto start = at + marker.size();
+    const auto start = at != std::string::npos ? at + marker.size() :
+                       banner.rfind("cvc5 ", 0) == 0 ? 5 : std::string::npos;
+    if (start == std::string::npos) return {};
     return banner.substr(start, banner.find(' ', start) - start);
-}
-
-// Sibling .sv/.v files, which multi-file designs keep their submodules in.
-// A sibling that declares the top module itself is skipped: `smart` writes
-// <top>_assertion.sv beside its input, and a second run in the same directory
-// must not treat its own previous output as part of the design.
-std::vector<std::string> designFilesFor(const std::string& main,
-                                        const std::string& top) {
-    std::vector<std::string> files{main};
-    const auto parent = fs::path(main).parent_path();
-    std::vector<std::string> siblings;
-    std::error_code error;
-    for (const auto& entry :
-         fs::directory_iterator(parent.empty() ? fs::path(".") : parent, error)) {
-        if (!entry.is_regular_file()) continue;
-        const auto extension = entry.path().extension().string();
-        if (extension != ".sv" && extension != ".v") continue;
-        if (fs::equivalent(entry.path(), fs::path(main), error)) continue;
-        if (frontend::declaresModule(entry.path().string(), top)) continue;
-        siblings.push_back(entry.path().string());
-    }
-    std::sort(siblings.begin(), siblings.end());
-    files.insert(files.end(), siblings.begin(), siblings.end());
-    return files;
 }
 
 std::optional<frontend::ResetInfo> parseResetOption(const std::string& text) {
@@ -280,6 +258,41 @@ ExitCode Pipeline::run(RunSummary& summary) {
         return ExitCode::UserError;
     }
 
+    // ---- workdir -------------------------------------------------------
+    std::string workRoot = options_.getString("workdir");
+    if (workRoot.empty()) workRoot = "smart-work-" + top;
+    WorkDir work(fs::absolute(workRoot).string());
+
+    if (!frontendOptions.elaborated)
+        say("warning: widths unresolved (" + frontendOptions.elaborationError + ")");
+#if !SMART_EXTERNAL_HWCBMC
+    if (useVerilator || !requestedModule.empty()) {
+        std::map<std::string, frontend::ModuleInfo> modules;
+        const auto prefix = top + ".";
+        for (const auto& instance :
+             simgen::enumerateInstances(designFiles, top, "verilator", work.root())) {
+            if (instance.module.empty() || instance.verilogHierarchy.rfind(prefix, 0) != 0)
+                continue;
+            auto [module, inserted] = modules.try_emplace(instance.module);
+            if (inserted) {
+                auto moduleOptions = frontendOptions;
+                try {
+                    module->second = frontend::parseModuleFile(mainFile, instance.module,
+                                                               moduleOptions);
+                } catch (const std::exception&) {
+                    // A module unavailable to the legacy frontend has no metadata.
+                }
+            }
+            std::vector<std::string> inputs;
+            for (const auto& port : module->second.ports)
+                if (port.dir == "input")
+                    inputs.push_back(port.name);
+            instances.push_back({instance.verilogHierarchy.substr(prefix.size()),
+                                 instance.module, module->second.freeRegs, std::move(inputs)});
+        }
+    }
+#endif
+
     // Resolve the exact trace scope and the source module separately. The
     // property is inserted into the module, so EBMC checks every instance.
     const auto clock = frontend::guessClock(info, options_.getString("clock")).value_or("");
@@ -319,11 +332,6 @@ ExitCode Pipeline::run(RunSummary& summary) {
         say("[" + timestamp() + "] mining instance " + mineModule +
             ", writing into module " + injectModule);
     }
-
-    // ---- workdir -------------------------------------------------------
-    std::string workRoot = options_.getString("workdir");
-    if (workRoot.empty()) workRoot = "smart-work-" + top;
-    WorkDir work(fs::absolute(workRoot).string());
 
     summary.workDir = work.root();
     std::vector<std::string> workdirDesign;
@@ -888,6 +896,7 @@ ExitCode Pipeline::run(RunSummary& summary) {
     summary.finalUnbounded = finalUnbounded;
     if (finalChecked && !assertions.empty()) {
         emit::CheckOptions check;
+        check.legacyOutput = options_.getString("ebmc_checker") == "legacy";
         check.topModule = top;
         check.injectModule = injectModule;
         check.clock = assertionClock;

@@ -79,6 +79,7 @@ struct HierarchicalFreeReg {
 struct Instance {
     std::string hierarchy;
     std::string verilogHierarchy;  // generate indices spelled as [n]
+    std::string module;
 };
 std::vector<Instance> enumerateInstances(
     const std::vector<std::string>& designFiles, const std::string& top,

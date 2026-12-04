@@ -156,6 +156,7 @@ smart::helper::EbmcResult VerilogChecker::runEBMC(const std::string& trace,
     options.designFileIndex = designFileIndex;
     options.bound = bound;
     options.unbounded = unboundCheck;
+    options.legacyOutput = legacyEbmcOutput;
 
     timer->start(timerType::FM_Timer);
     const auto result = smart::helper::checkProperty(formalFilePath, options, propertyLabel,
@@ -274,6 +275,10 @@ void VerilogChecker::setBound(int bound) {
 
 void VerilogChecker::setReachabilityBound(int reachabilityBound) {
     this->reachabilityBound = reachabilityBound;
+}
+
+void VerilogChecker::setLegacyEbmcOutput(bool legacy) {
+    legacyEbmcOutput = legacy;
 }
 
 void VerilogChecker::setUnboundCheck(bool unboundCheck) {

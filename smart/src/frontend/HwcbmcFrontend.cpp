@@ -286,7 +286,7 @@ std::vector<std::string> designFiles(const std::string& path,
 }  // namespace
 
 ModuleInfo parseModuleFile(const std::string& path, const std::string& top,
-                           const HwcbmcOptions& options, std::vector<ElaboratedInstance>* instances,
+                           HwcbmcOptions& options, std::vector<ElaboratedInstance>* instances,
                            std::vector<std::string>* inputs)
 {
     CollectingMessageHandler messages;

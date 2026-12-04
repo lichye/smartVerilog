@@ -58,6 +58,7 @@ class VerilogChecker {
         // Bound for checkStateReachability only; -1 selects k-induction.
         void setReachabilityBound(int);
         void setUnboundCheck(bool);
+        void setLegacyEbmcOutput(bool legacy);
         void setTopModule(std::string);
         void setInjectModule(std::string);
         void setClock(std::string);
@@ -67,6 +68,7 @@ class VerilogChecker {
         void setTimer(Timer*);
     private:
         Timer* timer;
+        bool legacyEbmcOutput = false;
         bool unboundCheck;
         int bound;
         int reachabilityBound = 10;

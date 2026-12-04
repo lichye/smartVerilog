@@ -166,6 +166,7 @@ int runSmartBlock(int argc, char* argv[]){
   checker->setReachabilityBound(
       static_cast<int>(options.getInt("reachability_bound")));
   checker->setUnboundCheck(unboundCheckSet);
+  checker->setLegacyEbmcOutput(options.getString("ebmc_checker") == "legacy");
   
   //Read from trace & Generate Signals
   module->addTracesfromDir(SIM,sim_path);

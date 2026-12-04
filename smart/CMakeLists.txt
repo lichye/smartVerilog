@@ -5,36 +5,67 @@ find_package(FLEX REQUIRED)
 find_package(BISON REQUIRED)
 find_package(Threads REQUIRED)
 
-# The pinned static package supplies matching headers, archives and CLI.
-set(CVC5_ROOT "${CMAKE_SOURCE_DIR}/../cvc5/packages/1.4.2" CACHE PATH
-    "cvc5 1.4.2 static installation")
-get_filename_component(CVC5_ROOT "${CVC5_ROOT}" ABSOLUTE)
-set(CVC5_EXECUTABLE "${CVC5_ROOT}/bin/cvc5")
-execute_process(COMMAND "${CVC5_EXECUTABLE}" --version
-    RESULT_VARIABLE CVC5_VERSION_RESULT OUTPUT_VARIABLE CVC5_VERSION_TEXT)
-if(NOT CVC5_VERSION_RESULT STREQUAL "0" OR
-   NOT CVC5_VERSION_TEXT MATCHES "^cvc5 1[.]4[.]2( |$)")
-    message(FATAL_ERROR "Expected cvc5 1.4.2 under ${CVC5_ROOT}. Run 'make deps' or set CVC5_ROOT.")
-endif()
-
-set(CVC5_LIB_DIR "${CVC5_ROOT}/lib")
-if(NOT EXISTS "${CVC5_LIB_DIR}/libcvc5.a")
-    set(CVC5_LIB_DIR "${CVC5_ROOT}/lib64")
-endif()
-set(CVC5_STATIC_LIBS)
-foreach(dep cvc5parser cvc5 cadical picpolyxx picpoly mpfr gmpxx gmp)
-    set(archive "${CVC5_LIB_DIR}/lib${dep}.a")
-    if(NOT EXISTS "${archive}")
-        message(FATAL_ERROR "Missing cvc5 static dependency ${archive}")
+if(SMART_EXTERNAL_HWCBMC)
+    # The pinned static package supplies matching headers, archives and CLI.
+    set(CVC5_ROOT "${CMAKE_SOURCE_DIR}/.deps/cvc5-1.4.2" CACHE PATH
+        "cvc5 1.4.2 static installation")
+    get_filename_component(CVC5_ROOT "${CVC5_ROOT}" ABSOLUTE)
+    set(CVC5_EXECUTABLE "${CVC5_ROOT}/bin/cvc5")
+    execute_process(COMMAND "${CVC5_EXECUTABLE}" --version
+        RESULT_VARIABLE CVC5_VERSION_RESULT OUTPUT_VARIABLE CVC5_VERSION_TEXT)
+    if(NOT CVC5_VERSION_RESULT STREQUAL "0" OR
+       NOT CVC5_VERSION_TEXT MATCHES "^cvc5 1[.]4[.]2( |$)")
+        message(FATAL_ERROR "Expected cvc5 1.4.2 under ${CVC5_ROOT}. Run 'make deps' or set CVC5_ROOT.")
     endif()
-    list(APPEND CVC5_STATIC_LIBS "${archive}")
-endforeach()
-if(NOT EXISTS "${CVC5_ROOT}/include/cvc5/cvc5_parser.h")
-    message(FATAL_ERROR "Missing cvc5 headers under ${CVC5_ROOT}/include")
+
+    set(CVC5_LIB_DIR "${CVC5_ROOT}/lib")
+    if(NOT EXISTS "${CVC5_LIB_DIR}/libcvc5.a")
+        set(CVC5_LIB_DIR "${CVC5_ROOT}/lib64")
+    endif()
+    set(CVC5_STATIC_LIBS)
+    foreach(dep cvc5parser cvc5 cadical picpolyxx picpoly mpfr gmpxx gmp)
+        set(archive "${CVC5_LIB_DIR}/lib${dep}.a")
+        if(NOT EXISTS "${archive}")
+            message(FATAL_ERROR "Missing cvc5 static dependency ${archive}")
+        endif()
+        list(APPEND CVC5_STATIC_LIBS "${archive}")
+    endforeach()
+    if(NOT EXISTS "${CVC5_ROOT}/include/cvc5/cvc5_parser.h")
+        message(FATAL_ERROR "Missing cvc5 headers under ${CVC5_ROOT}/include")
+    endif()
+
+    set(CVC5_INCLUDE_DIR "${CVC5_ROOT}/include")
+else()
+    # libcvc5: the solver behind SyGuS (WP6) and the MUS/minimiser (WP5). Point
+    # CVC5_ROOT at an install prefix (otherTools/cvc5 by default, which is what
+    # install.sh builds).
+    set(CVC5_ROOT "${CMAKE_SOURCE_DIR}/otherTools/cvc5" CACHE PATH
+        "cvc5 install prefix (headers + static libs)")
+    find_path(CVC5_INCLUDE_DIR cvc5/cvc5.h HINTS ${CVC5_ROOT}/include)
+    find_library(CVC5_LIBRARY cvc5 HINTS ${CVC5_ROOT}/lib64 ${CVC5_ROOT}/lib)
+    find_library(CVC5_PARSER_LIBRARY cvc5parser HINTS ${CVC5_ROOT}/lib64 ${CVC5_ROOT}/lib)
+    if(NOT CVC5_INCLUDE_DIR OR NOT CVC5_LIBRARY OR NOT CVC5_PARSER_LIBRARY)
+        message(FATAL_ERROR
+            "libcvc5 not found under ${CVC5_ROOT}. Build it once with "
+            "tools/build-cvc5.sh, or pass -DCVC5_ROOT=<prefix>.")
+    endif()
+
+    # The static build pulls its own dependencies in; list them explicitly since
+    # the install ships no CMake usage requirements for them.
+    foreach(dep cadical picpolyxx picpoly gmpxx gmp)
+        find_library(CVC5_DEP_${dep} ${dep} HINTS ${CVC5_ROOT}/lib64 ${CVC5_ROOT}/lib)
+        if(CVC5_DEP_${dep})
+            list(APPEND CVC5_DEPS ${CVC5_DEP_${dep}})
+        endif()
+    endforeach()
+    set(CVC5_STATIC_LIBS
+        ${CVC5_PARSER_LIBRARY} ${CVC5_LIBRARY} ${CVC5_DEPS})
+
+    set(CVC5_EXECUTABLE "${CVC5_ROOT}/bin/cvc5")
 endif()
 
 add_library(cvc5_api INTERFACE)
-target_include_directories(cvc5_api INTERFACE "${CVC5_ROOT}/include")
+target_include_directories(cvc5_api INTERFACE "${CVC5_INCLUDE_DIR}")
 target_compile_definitions(cvc5_api INTERFACE SMART_CVC5_PATH="${CVC5_EXECUTABLE}")
 target_link_libraries(cvc5_api INTERFACE ${CVC5_STATIC_LIBS})
 
@@ -120,9 +151,14 @@ target_link_libraries(test_svmodule PRIVATE smart_frontend)
 # hw-cbmc itself is built once by install.sh / tools/build-hw-cbmc.sh;
 # the custom target only re-runs if its libraries are missing, so linking
 # against it costs a plain `all` build nothing.
+if(SMART_EXTERNAL_HWCBMC)
+    set(SMART_HWCBMC_FRONTEND HwcbmcFrontend.cpp)
+else()
+    set(SMART_HWCBMC_FRONTEND HwcbmcFrontendLegacy.cpp)
+endif()
 add_library(smart_hwcbmc_frontend STATIC
-    ${SMART_SRC}/frontend/HwcbmcFrontend.cpp)
-target_link_libraries(smart_hwcbmc_frontend PUBLIC smart_frontend hwcbmc_frontend)
+    ${SMART_SRC}/frontend/${SMART_HWCBMC_FRONTEND})
+target_link_libraries(smart_hwcbmc_frontend PUBLIC smart_frontend hwcbmc_frontend PRIVATE smart_ebmc)
 
 add_executable(hwcbmc_dump ${SMART_SRC}/frontend/hwcbmc_dump.cpp)
 target_link_libraries(hwcbmc_dump PRIVATE smart_hwcbmc_frontend)
@@ -223,8 +259,10 @@ target_compile_definitions(test_bv_predicates PRIVATE
 
 # WP2A link spike: proves the hw-cbmc frontend links and exposes what
 # ModuleInfo needs. Kept as the minimal reproducer if linking ever breaks.
-add_executable(hwcbmc_spike EXCLUDE_FROM_ALL ${SMART_SRC}/frontend/hwcbmc_spike.cpp)
-target_link_libraries(hwcbmc_spike PRIVATE hwcbmc_frontend)
+if(NOT SMART_EXTERNAL_HWCBMC)
+    add_executable(hwcbmc_spike EXCLUDE_FROM_ALL ${SMART_SRC}/frontend/hwcbmc_spike.cpp)
+    target_link_libraries(hwcbmc_spike PRIVATE hwcbmc_frontend)
+endif()
 
 enable_testing()
 # These read benchmark sources by relative path, so they must run from the
@@ -254,9 +292,21 @@ if(Python3_Interpreter_FOUND)
                      ${CMAKE_SOURCE_DIR}/tools/experiments/test_bv_ab.py)
 endif()
 
-# Optional integration regression, built by Crisp's test-smart target.
-add_executable(test_smart_ebmc EXCLUDE_FROM_ALL
-    ${CMAKE_SOURCE_DIR}/../../../tests/smart/check-ebmc.cpp)
+# Also called by Crisp's test-smart integration suite.
+add_executable(test_smart_ebmc ${SMART_SRC}/helper/test_smart_ebmc.cpp)
 target_link_libraries(test_smart_ebmc PRIVATE smart_core smart_emit)
 set_target_properties(test_smart_ebmc PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/ebmc-tests")
+foreach(checker IN ITEMS named legacy)
+    set(checker_arg)
+    if(checker STREQUAL "legacy")
+        set(checker_arg legacy)
+    endif()
+    set(scope_fixture "${CMAKE_CURRENT_BINARY_DIR}/ebmc-tests/${checker}.sv")
+    configure_file("${SMART_SRC}/helper/testdata/ebmc-scopes.sv" "${scope_fixture}" COPYONLY)
+    add_test(NAME ebmc_${checker} COMMAND test_smart_ebmc "${scope_fixture}"
+        "${CMAKE_CURRENT_BINARY_DIR}/ebmc-tests/${checker}.vcd" ${checker_arg})
+    set_tests_properties(ebmc_${checker} PROPERTIES TIMEOUT 30)
+endforeach()

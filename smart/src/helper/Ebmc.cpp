@@ -16,6 +16,7 @@
 #endif
 #include <sys/wait.h>
 #include <thread>
+#include <utility>
 #include <unistd.h>
 
 namespace smart::helper {
@@ -75,6 +76,39 @@ std::string attribute(const std::string& line, const std::string& name)
     const auto start = at + key.size();
     const auto end = line.find('"', start);
     return end == std::string::npos ? std::string{} : line.substr(start, end - start);
+}
+
+struct PropertyResult {
+    std::string name;
+    std::string status;
+};
+
+PropertyResult readPropertyResult(const std::string& line, bool legacyOutput)
+{
+    if(!legacyOutput)
+    {
+        if(line.rfind("<result ", 0) != 0)
+            return {};
+        auto name = attribute(line, "property");
+        // Older EBMC versions omit the root marker from XML identifiers.
+        if(name.rfind("Verilog::", 0) == 0 && name.rfind("Verilog::$root.", 0) != 0)
+            name.insert(sizeof("Verilog::") - 1, "$root.");
+        return {std::move(name), attribute(line, "status")};
+    }
+    if(line.empty() || line.front() != '[')
+        return {};
+    const auto nameEnd = line.find(']');
+    const auto statusStart = line.rfind(": ");
+    if(nameEnd == std::string::npos || statusStart == std::string::npos ||
+       statusStart <= nameEnd)
+        return {};
+    return {"Verilog::$root." + line.substr(1, nameEnd - 1),
+            line.substr(statusStart + 2)};
+}
+
+bool isRefuted(const std::string& status)
+{
+    return status == "REFUTED" || status.rfind("REFUTED up to bound ", 0) == 0;
 }
 
 }  // namespace
@@ -154,7 +188,9 @@ EbmcResult checkProperty(const std::string& designFile, const EbmcOptions& optio
     static std::atomic<unsigned> traceNumber{0};
     const auto prefix = designFile + ".trace." + std::to_string(getpid()) + "." +
                         std::to_string(traceNumber.fetch_add(1, std::memory_order_relaxed));
-    auto command = "exec " + ebmcCommand(designFile, options) + " --xml-ui";
+    const auto backend = "exec " + ebmcCommand(designFile, options) +
+                         (options.legacyOutput ? "" : " --xml-ui");
+    auto command = backend;
     if(!trace.empty())
         command += " --vcd " + shellQuote(prefix);
     command += " > " + shellQuote(log) + " 2>&1";
@@ -175,20 +211,17 @@ EbmcResult checkProperty(const std::string& designFile, const EbmcOptions& optio
     std::ifstream results(log);
     for(std::string line; std::getline(results, line);)
     {
-        if(line.rfind("<result ", 0) != 0)
-            continue;
-        const auto name = attribute(line, "property");
+        const auto [name, status] = readPropertyResult(line, options.legacyOutput);
         if(name.rfind(root, 0) != 0 || name.size() <= suffix.size() ||
            name.compare(name.size() - suffix.size(), suffix.size(), suffix) != 0)
             continue;
         ++found;
         const auto display = name.substr(root.size());
         preferredFound = preferredFound || display == preferredName;
-        const auto status = attribute(line, "status");
         if(status == "PROVED" ||
            (!options.unbounded && status == "PROVED up to bound " + std::to_string(options.bound)))
             continue;
-        if(status == "REFUTED" || status.rfind("REFUTED up to bound ", 0) == 0)
+        if(isRefuted(status))
         {
             refuted.emplace(display, prefix + "." + display + "_counterexample.vcd");
         }
@@ -212,10 +245,33 @@ EbmcResult checkProperty(const std::string& designFile, const EbmcOptions& optio
             : refuted.find(preferredName);
         if(selected == refuted.end())
             return {EbmcStatus::Refuted, "no counterexample for the mined instance"};
+        auto counterexample = selected->second;
+        if(!fs::is_regular_file(counterexample) && fs::is_regular_file(prefix))
+        {
+            // Old EBMC writes all witnesses to the same VCD path. Reselect the
+            // exact property before consuming a witness in that format.
+            fs::remove(prefix);
+            const auto scoped = backend + " --property " + shellQuote(selected->first) +
+                                " --vcd " + shellQuote(prefix) + " > " +
+                                shellQuote(log) + " 2>&1";
+            if(run(scoped, options.timeoutSeconds) != 10)
+                return {EbmcStatus::Error, "cannot reproduce EBMC counterexample (" + log + ")"};
+            std::ifstream scopedResults(log);
+            bool matched = false;
+            for(std::string line; std::getline(scopedResults, line);)
+            {
+                const auto [name, status] = readPropertyResult(line, options.legacyOutput);
+                if(name == root + selected->first && isRefuted(status))
+                    matched = true;
+            }
+            if(!matched)
+                return {EbmcStatus::Error, "missing scoped EBMC counterexample (" + log + ")"};
+            counterexample = prefix;
+        }
         std::error_code error;
-        fs::rename(selected->second, trace, error);
+        fs::rename(counterexample, trace, error);
         if(error)
-            return {EbmcStatus::Error, "missing EBMC counterexample " + selected->second + " (" + log + ")"};
+            return {EbmcStatus::Error, "missing EBMC counterexample " + counterexample + " (" + log + ")"};
         return {EbmcStatus::Refuted, {}, trace};
     }
     if(unknown)

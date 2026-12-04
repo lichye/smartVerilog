@@ -372,7 +372,8 @@ SimResult runSimulations(const frontend::ModuleInfo& info,
         if (!out) throw std::runtime_error("cannot write " + tbPath.string());
         out << renderTestbench(info, options);
 
-        compile << helper::shellQuote(options.iverilog) << " -g2012 -o "
+        // Only the original formal sources carry authored assertions.
+        compile << helper::shellQuote(options.iverilog) << " -g2012 -gno-assertions -s tb -o "
                 << helper::shellQuote(simPath.string());
         // Both the stripped copies (for `include "sibling.sv"` between them)
         // and the original directory, for includes we did not copy.

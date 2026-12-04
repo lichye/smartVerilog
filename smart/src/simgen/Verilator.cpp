@@ -177,6 +177,10 @@ std::vector<Instance> enumerateInstances(
                 ++offset;
             }
         }
+        instance.module = attribute(tag, "submodname");
+        const auto specialization = instance.module.find("__");
+        if (specialization != std::string::npos)
+            instance.module.resize(specialization);
         instances.push_back(std::move(instance));
     }
     return instances;

@@ -24,6 +24,9 @@ struct HwcbmcOptions {
     // Extra `-D` defines, "NAME" or "NAME=VALUE".
     std::vector<std::string> defines;
 
+    // The standalone frontend reports when it had to use unresolved widths.
+    bool elaborated = true;
+    std::string elaborationError;
 };
 
 struct ElaboratedInstance {
@@ -35,9 +38,15 @@ struct ElaboratedInstance {
 
 // Parse and elaborate the design, reporting errors to the caller.
 ModuleInfo parseModuleFile(const std::string& path, const std::string& top,
-                           const HwcbmcOptions& options = {},
+                           HwcbmcOptions& options,
                            std::vector<ElaboratedInstance>* instances = nullptr,
                            std::vector<std::string>* inputs = nullptr);
+
+inline ModuleInfo parseModuleFile(const std::string& path, const std::string& top)
+{
+    HwcbmcOptions options;
+    return parseModuleFile(path, top, options);
+}
 
 // Does `path` declare a module called `name`? A cheap textual scan, used to
 // keep a file that redeclares the top module — such as this tool's own

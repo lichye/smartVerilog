@@ -148,6 +148,9 @@ std::vector<OptionSpec> buildTable() {
          "", "unbounded check inside blocks"},
         {"check_timeout", "check-timeout", 0, T::Int, 180LL, "", "SECS",
          "per-assertion EBMC timeout"},
+        {"ebmc_checker", "ebmc-checker", 0, T::String,
+         std::string(SMART_EXTERNAL_HWCBMC ? "named" : "legacy"), "", "MODE",
+         "EBMC result interface: legacy text or named XML (legacy | named)"},
         {"checker", "", 0, T::Bool, true, "Workflow.Checker", "",
          "run the final checker stage"},
 
@@ -446,6 +449,7 @@ void Options::validate() const {
                                  " (got '" + rendered + "')");
     };
 
+    validateMode("ebmc_checker", {"legacy", "named"});
     validateMode("bv_predicates", {"off", "unsigned"});
     validateMode("assumption_mining", {"off", "suggest"});
 }

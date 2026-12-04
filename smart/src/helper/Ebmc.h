@@ -11,6 +11,7 @@ struct EbmcOptions {
     std::string topModule;
     int bound = 10;
     bool unbounded = true;
+    bool legacyOutput = false;
     int timeoutSeconds = 0;  // A synthesis block already has its own deadline.
     std::vector<std::string> extraFiles;
     std::size_t designFileIndex = 0;
