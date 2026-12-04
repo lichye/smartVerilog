@@ -275,16 +275,32 @@ OptionValue parseScalar(const OptionSpec& spec, const std::string& text) {
                 return false;
             throw std::runtime_error("not a boolean: " + text);
         }
+        // std::stoll/stod report failure as "stoll"/"stod" and nothing else,
+        // which used to be the whole error message for `--cycles abc`.
         case OptionType::Int: {
             size_t consumed = 0;
-            const long long value = std::stoll(text, &consumed);
+            long long value = 0;
+            try {
+                value = std::stoll(text, &consumed);
+            } catch (const std::out_of_range&) {
+                throw std::runtime_error("integer out of range: " + text);
+            } catch (const std::invalid_argument&) {
+                throw std::runtime_error("not an integer: " + text);
+            }
             if (consumed != text.size())
                 throw std::runtime_error("not an integer: " + text);
             return value;
         }
         case OptionType::Double: {
             size_t consumed = 0;
-            const double value = std::stod(text, &consumed);
+            double value = 0;
+            try {
+                value = std::stod(text, &consumed);
+            } catch (const std::out_of_range&) {
+                throw std::runtime_error("number out of range: " + text);
+            } catch (const std::invalid_argument&) {
+                throw std::runtime_error("not a number: " + text);
+            }
             if (consumed != text.size())
                 throw std::runtime_error("not a number: " + text);
             return value;
@@ -491,6 +507,17 @@ void Options::applyLegacy(const void* jsonPtr) {
                     "legacy config: '" + path +
                     "' is accepted and ignored — mutation evaluation is external "
                     "Python now");
+                continue;
+            }
+            // No version of the tool ever read this switch, Python or C++; the
+            // worker count has always come from max_threads, and every shipped
+            // preset keeps the two consistent (false <-> 1). Honouring it now
+            // would change what a historical config runs.
+            if (path == "Workflow.Parallel") {
+                warnings_.push_back(
+                    "legacy config: '" + path +
+                    "' is accepted and ignored — the worker count comes from "
+                    "'Parallel_settings.max_threads' (--jobs)");
                 continue;
             }
 

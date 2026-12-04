@@ -169,6 +169,7 @@ void testLegacyConfig() {
             "SMART_Time_out": 1800,
             "Core_timeout": 55,
             "Blockified": true,
+            "Parallel": false,
             "Checker": true,
             "Evaluation": true,
             "Log": true
@@ -216,9 +217,37 @@ void testLegacyConfig() {
           "Depth_Trace's prose value leaves cycles at its default");
     check(hasWarningContaining(options, "Depth_Trace"),
           "and says so rather than failing");
+    check(hasWarningContaining(options, "not an integer: Default is 10") &&
+              !hasWarningContaining(options, "stoll"),
+          "the notice names the bad value, not the library call");
+    check(options.getInt("jobs") == 16 &&
+              hasWarningContaining(options, "'Workflow.Parallel' is accepted") &&
+              !hasWarningContaining(options, "unknown key 'Workflow.Parallel'"),
+          "Workflow.Parallel is a known legacy key; max_threads decides jobs");
     check(hasWarningContaining(options, "Evaluation"),
           "evaluation keys are accepted and ignored with a notice");
     std::remove(path.c_str());
+}
+
+std::string commandLineError(std::vector<std::string> args) {
+    try {
+        (void)parse(std::move(args));
+    } catch (const std::exception& e) {
+        return e.what();
+    }
+    return "";
+}
+
+void testNumericErrors() {
+    check(commandLineError({"design.sv", "--cycles", "abc"}) ==
+              "--cycles: not an integer: abc",
+          "a non-numeric integer flag names the value, not std::stoll");
+    check(commandLineError({"design.sv", "--cycles", "99999999999999999999"}) ==
+              "--cycles: integer out of range: 99999999999999999999",
+          "an overflowing integer flag says it is out of range");
+    check(commandLineError({"design.sv", "--k-size", "foo"}) ==
+              "--k-size: not a number: foo",
+          "a non-numeric float flag names the value, not std::stod");
 }
 
 void testStrategyDoesNotImplyIteration() {
@@ -415,6 +444,7 @@ int main() {
     testCommandLine();
     testFlatConfig();
     testLegacyConfig();
+    testNumericErrors();
     testStrategyDoesNotImplyIteration();
     testPrecedence();
     testShippedConfigs();
