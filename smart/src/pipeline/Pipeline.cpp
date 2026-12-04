@@ -18,6 +18,8 @@
 #include <sstream>
 #include <unistd.h>
 
+#include <cvc5/cvc5.h>
+
 #include "AssertionWriter.h"
 #include "setups.h"
 #include "BlockRunner.h"
@@ -154,6 +156,16 @@ std::string firstLineOf(const std::string& command) {
     while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
         line.pop_back();
     return line;
+}
+
+// The word after "version " in a tool's banner: "This is cvc5 version 1.2.0
+// [git tag ...]" -> "1.2.0". Empty when the banner has no such word.
+std::string versionToken(const std::string& banner) {
+    const std::string marker = "version ";
+    const auto at = banner.find(marker);
+    if (at == std::string::npos) return {};
+    const auto start = at + marker.size();
+    return banner.substr(start, banner.find(' ', start) - start);
 }
 
 // Sibling .sv/.v files, which multi-file designs keep their submodules in.
@@ -994,12 +1006,15 @@ ExitCode checkEnvironment(const Options& options, const std::string& selfExecuta
     };
     const bool useVerilator = options.getString("simulator") == "verilator" ||
                               options.getString("simulator").empty();
+    // The cvc5 binary only runs under --sygus-subprocess; the default path
+    // solves with the linked libcvc5.
+    const bool subprocess = options.getBool("sygus_subprocess");
     const std::vector<Tool> tools = {
         {"verilator", "--version", useVerilator},
         {"iverilog", "-V", !useVerilator},
         {"vvp", "-V", !useVerilator},
         {"ebmc", "--version", true},
-        {"cvc5", "--version", false},
+        {"cvc5", "--version", subprocess},
     };
 
     bool ok = true;
@@ -1011,8 +1026,29 @@ ExitCode checkEnvironment(const Options& options, const std::string& selfExecuta
             if (tool.required) ok = false;
             continue;
         }
-        std::cout << "[ok]      " << tool.name << "  " << path << "  "
-                  << firstLineOf(helper::shellQuote(path) + " " + tool.versionFlag)
+        const auto versionLine =
+            firstLineOf(helper::shellQuote(path) + " " + tool.versionFlag);
+
+        // oss-cad-suite bundles cvc5 1.0.1-dev, and when its bin/ precedes
+        // ours on PATH that is the binary --sygus-subprocess would run. The
+        // solver version decides what gets synthesised, so the binary has to
+        // be the same release as the library the default path links.
+        if (tool.name == "cvc5") {
+            cvc5::TermManager termManager;
+            const std::string linked = cvc5::Solver(termManager).getVersion();
+            if (versionToken(versionLine) != linked) {
+                std::cout << (subprocess ? "[BAD]     " : "[warn]    ") << tool.name
+                          << "  " << path << "  " << versionLine
+                          << "\n          linked libcvc5 is " << linked
+                          << (subprocess ? "; --sygus-subprocess would run a different "
+                                           "solver"
+                                         : "; only --sygus-subprocess runs this binary")
+                          << "\n";
+                if (subprocess) ok = false;
+                continue;
+            }
+        }
+        std::cout << "[ok]      " << tool.name << "  " << path << "  " << versionLine
                   << "\n";
     }
 
